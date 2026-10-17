@@ -21,6 +21,14 @@ class FoodSearchException implements Exception {
 /// results in the UI.
 class OpenFoodFactsService implements FoodDatabaseService {
   static const _base = 'https://world.openfoodfacts.org';
+  // Search-a-licious — OFF's current full-text search service, replacing the
+  // legacy /api/v2/search endpoint. That endpoint now returns a hard 503 on
+  // every request regardless of query (confirmed directly against the API,
+  // not just when a 'sort_by' param was present), and even when it responded
+  // it had no real relevance ranking, so unrelated products would often
+  // outrank an exact-name match. This one is a proper search engine, so
+  // results above are both reliable and ranked by relevance.
+  static const _searchBase = 'https://search.openfoodfacts.org';
   static const _fields = 'code,product_name,brands,nutriments,serving_size';
 
   final http.Client _client;
@@ -33,23 +41,13 @@ class OpenFoodFactsService implements FoodDatabaseService {
     final q = query.trim();
     if (q.isEmpty) return const [];
 
-    final uri = Uri.parse('$_base/api/v2/search').replace(
-      queryParameters: {
-        'search_terms': q,
-        'fields': _fields,
-        'page_size': '20',
-        // A 'sort_by' param (e.g. popularity_key) previously ranked matches
-        // by how widely-scanned a product is instead of arbitrary database
-        // order, but OFF now returns a hard 503 for any 'sort_by' value on
-        // this endpoint — confirmed directly, not query-specific — which
-        // broke every search, not just unsorted ones. Omitted until OFF's
-        // v2 search supports it again.
-      },
+    final uri = Uri.parse('$_searchBase/search').replace(
+      queryParameters: {'q': q, 'fields': _fields, 'page_size': '20'},
     );
     final res = await _get(uri);
-    final products = (jsonDecode(res.body)['products'] as List? ?? const []);
+    final hits = (jsonDecode(res.body)['hits'] as List? ?? const []);
 
-    return products
+    return hits
         .map(
           (p) =>
               OpenFoodFactsFood.fromJson(Map<String, dynamic>.from(p as Map)),

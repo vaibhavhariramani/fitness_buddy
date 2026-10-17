@@ -40,10 +40,24 @@ class OpenFoodFactsFood {
     final name = (product['product_name'] as String?)?.trim();
     final sodiumG = num_('sodium_100g');
 
+    // The legacy product-lookup endpoint reports brands as a comma-joined
+    // string ("Danone,Unimilk"); the search-a-licious search endpoint
+    // reports it as a list (["Danone"]). Both are handled here since this
+    // model parses results from either.
+    final brands = product['brands'];
+    final String? brand;
+    if (brands is String) {
+      brand = brands.split(',').first.trim();
+    } else if (brands is List && brands.isNotEmpty) {
+      brand = brands.first.toString().trim();
+    } else {
+      brand = null;
+    }
+
     return OpenFoodFactsFood(
       barcode: product['code'] as String? ?? '',
       name: (name == null || name.isEmpty) ? 'Unknown food' : name,
-      brand: (product['brands'] as String?)?.split(',').first.trim(),
+      brand: brand,
       caloriesPer100g: num_('energy-kcal_100g'),
       proteinPer100g: num_('proteins_100g'),
       carbPer100g: num_('carbohydrates_100g'),

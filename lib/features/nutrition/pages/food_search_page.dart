@@ -206,8 +206,11 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
                             ),
                           ),
                         ],
+                        // Shown whenever there's nothing to pick from, even
+                        // when that's because Open Food Facts errored out —
+                        // the user's own custom food is the fallback either
+                        // way, not just for a genuine "no matches" search.
                         if (!state.loading &&
-                            state.error == null &&
                             state.commonResults.isEmpty &&
                             state.customResults.isEmpty &&
                             state.offResults.isEmpty)
@@ -215,8 +218,10 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
                             padding: const EdgeInsets.all(32),
                             child: Column(
                               children: [
-                                const Text(
-                                  'No foods found. Try a different search term, or add it yourself.',
+                                Text(
+                                  state.error != null
+                                      ? "Couldn't search the food database right now, but you can add it yourself."
+                                      : 'No foods found. Try a different search term, or add it yourself.',
                                   textAlign: TextAlign.center,
                                 ),
                                 const SizedBox(height: 16),

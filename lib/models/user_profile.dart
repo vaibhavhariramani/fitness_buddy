@@ -173,6 +173,14 @@ class UserProfile {
   final String? timezone;
   final DateTime createdAt;
 
+  /// Whether an AI-assistant API key is currently active (Settings >
+  /// "Connect an AI assistant"). Written only by the `generateApiKey`/
+  /// `revokeApiKey` Cloud Functions — deliberately left out of [toJson] so
+  /// an ordinary profile save (editing the display name, privacy, etc.)
+  /// can never clobber it with a stale client-side value.
+  final bool hasApiKey;
+  final DateTime? apiKeyCreatedAt;
+
   const UserProfile({
     required this.uid,
     required this.displayName,
@@ -200,6 +208,8 @@ class UserProfile {
     this.reminders = const ReminderSettings(),
     this.timezone,
     required this.createdAt,
+    this.hasApiKey = false,
+    this.apiKeyCreatedAt,
   });
 
   Map<String, dynamic> toJson() => {
@@ -283,6 +293,8 @@ class UserProfile {
       ),
       timezone: json['timezone'] as String?,
       createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      hasApiKey: json['hasApiKey'] as bool? ?? false,
+      apiKeyCreatedAt: (json['apiKeyCreatedAt'] as Timestamp?)?.toDate(),
     );
   }
 

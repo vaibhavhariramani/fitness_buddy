@@ -5,8 +5,17 @@ const {getAuth} = require("firebase-admin/auth");
 const {getStorage} = require("firebase-admin/storage");
 const {onDocumentCreated} = require("firebase-functions/v2/firestore");
 const {onSchedule} = require("firebase-functions/v2/scheduler");
-const {onCall, HttpsError} = require("firebase-functions/v2/https");
+const {onCall, onRequest, HttpsError} = require("firebase-functions/v2/https");
 const {logger} = require("firebase-functions");
+const fs = require("fs");
+const path = require("path");
+const {generateKeyPair, verifyApiKey} = require("./lib/apiKeyAuth");
+const {logMealEntry, logActivityEntry} = require("./lib/actions");
+const {buildMcpApp} = require("./lib/mcpServer");
+
+const OPENAPI_SPEC = fs.readFileSync(
+    path.join(__dirname, "openapi.yaml"), "utf8",
+);
 
 initializeApp();
 const db = getFirestore();
@@ -441,4 +450,125 @@ exports.deleteAccount = onCall(async (request) => {
 
   logger.info(`deleteAccount: fully deleted uid=${uid}`);
   return {success: true};
+});
+
+/**
+ * Issues a new personal API key for the signed-in user, for connecting an
+ * external AI assistant (Claude/ChatGPT/Grok via MCP or the REST API) to
+ * their Fitness Buddy data. Single active key per user: any previous key
+ * is revoked first. Only the SHA-256 hash is ever persisted (see
+ * `apiKeys` in firestore.rules — admin-only, no client access); the raw
+ * key is returned once and must be shown to the user immediately, since
+ * it cannot be retrieved again.
+ */
+exports.generateApiKey = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "You must be signed in.");
+  }
+  const uid = request.auth.uid;
+
+  const existing = await db.collection("apiKeys")
+      .where("uid", "==", uid).get();
+  for (const doc of existing.docs) await doc.ref.delete();
+
+  const {rawKey, hash} = generateKeyPair();
+  await db.collection("apiKeys").doc(hash).set({
+    uid,
+    createdAt: Timestamp.now(),
+    lastUsedAt: null,
+  });
+  await db.collection("users").doc(uid).update({
+    hasApiKey: true,
+    apiKeyCreatedAt: Timestamp.now(),
+  });
+
+  logger.info(`generateApiKey: issued new key for uid=${uid}`);
+  return {apiKey: rawKey};
+});
+
+/**
+ * Revokes the signed-in user's active API key, if any (used for both an
+ * explicit "Disconnect" and as the first half of "Regenerate").
+ */
+exports.revokeApiKey = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "You must be signed in.");
+  }
+  const uid = request.auth.uid;
+
+  const existing = await db.collection("apiKeys")
+      .where("uid", "==", uid).get();
+  for (const doc of existing.docs) await doc.ref.delete();
+
+  await db.collection("users").doc(uid).update({
+    hasApiKey: false,
+    apiKeyCreatedAt: null,
+  });
+
+  logger.info(`revokeApiKey: revoked key for uid=${uid}`);
+  return {success: true};
+});
+
+/**
+ * REST endpoint for external integrations: POST with
+ * `Authorization: Bearer <api key>` and a JSON body
+ * `{mealType, foodName, calories, proteinG?, carbG?, fatG?}`.
+ * See functions/openapi.yaml for the full schema (used by ChatGPT Custom
+ * GPT Actions); the `log_meal` MCP tool (lib/mcpServer.js) calls the same
+ * underlying `logMealEntry`.
+ */
+exports.logMeal = onRequest(async (req, res) => {
+  if (req.method !== "POST") {
+    res.status(405).json({error: "Method not allowed"});
+    return;
+  }
+  try {
+    const uid = await verifyApiKey(db, req);
+    const id = await logMealEntry(db, uid, req.body || {});
+    res.status(200).json({id});
+  } catch (err) {
+    const status = err.status || 500;
+    if (status === 500) logger.error("logMeal: unexpected error", err);
+    res.status(status).json({error: err.message || "Internal error"});
+  }
+});
+
+/**
+ * REST endpoint for external integrations: POST with
+ * `Authorization: Bearer <api key>` and a JSON body
+ * `{exerciseName, reps, weightKg?, muscleGroup?, notes?}`. See
+ * functions/openapi.yaml; the `log_activity` MCP tool calls the same
+ * underlying `logActivityEntry`.
+ */
+exports.logActivity = onRequest(async (req, res) => {
+  if (req.method !== "POST") {
+    res.status(405).json({error: "Method not allowed"});
+    return;
+  }
+  try {
+    const uid = await verifyApiKey(db, req);
+    const id = await logActivityEntry(db, uid, req.body || {});
+    res.status(200).json({id});
+  } catch (err) {
+    const status = err.status || 500;
+    if (status === 500) logger.error("logActivity: unexpected error", err);
+    res.status(status).json({error: err.message || "Internal error"});
+  }
+});
+
+/**
+ * Remote MCP server (Streamable HTTP transport) exposing `log_meal` and
+ * `log_activity` as tools, for AI clients with native MCP support (Claude,
+ * and others as they add it). Authenticated the same way as the REST
+ * endpoints above — `Authorization: Bearer <api key>`.
+ */
+exports.mcp = onRequest(buildMcpApp(db));
+
+/**
+ * Serves the OpenAPI schema for `logMeal`/`logActivity`, for ChatGPT
+ * Custom GPT Actions (whose "import from URL" setup needs a stable,
+ * publicly-reachable spec — see functions/openapi.yaml).
+ */
+exports.openapiSpec = onRequest((req, res) => {
+  res.set("Content-Type", "text/yaml").status(200).send(OPENAPI_SPEC);
 });

@@ -1,7 +1,9 @@
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/theme_mode_controller.dart';
@@ -181,6 +183,141 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
   }
 
+  static const _mcpUrl =
+      'https://us-central1-expense-tracker-71917.cloudfunctions.net/mcp';
+  static const _openApiUrl =
+      'https://us-central1-expense-tracker-71917.cloudfunctions.net/openapiSpec';
+
+  Future<void> _generateApiKey() async {
+    try {
+      final key = await ref.read(integrationServiceProvider).generateApiKey();
+      if (mounted) await _showApiKeyDialog(key);
+    } on FirebaseFunctionsException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message ?? 'Could not generate a key.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _regenerateApiKey() async {
+    await ref.read(integrationServiceProvider).revokeApiKey();
+    await _generateApiKey();
+  }
+
+  Future<void> _disconnectApiKey() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Disconnect AI assistant?'),
+            content: const Text(
+              'Any AI assistant using this key will no longer be able to '
+              'log meals or workouts to your account.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                ),
+                child: const Text('Disconnect'),
+              ),
+            ],
+          ),
+    );
+    if (confirmed != true) return;
+    await ref.read(integrationServiceProvider).revokeApiKey();
+  }
+
+  Future<void> _showApiKeyDialog(String apiKey) {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Your API key'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    "Copy this now — you won't be able to see it again. "
+                    'Paste it as a Bearer token when connecting an AI '
+                    'assistant.',
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color:
+                          Theme.of(context).colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: SelectableText(
+                            apiKey,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.copy, size: 18),
+                          tooltip: 'Copy',
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: apiKey));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Copied')),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Server URL (Claude / other MCP clients)',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  const SelectableText(
+                    _mcpUrl,
+                    style: TextStyle(fontFamily: 'monospace', fontSize: 12),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'ChatGPT (Custom GPT Actions)',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                  const SizedBox(height: 4),
+                  const SelectableText(
+                    'Import from URL: $_openApiUrl\n'
+                    'Authentication: API key, Bearer, paste the key above.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Done, I've saved it"),
+              ),
+            ],
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(userProfileProvider).valueOrNull;
@@ -279,7 +416,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
             value: ref.watch(restTimerDefaultProvider),
             onChanged:
-                (v) => ref.read(restTimerDefaultProvider.notifier).setEnabled(v),
+                (v) =>
+                    ref.read(restTimerDefaultProvider.notifier).setEnabled(v),
           ),
           const SizedBox(height: 32),
           Text('Health', style: Theme.of(context).textTheme.titleMedium),
@@ -387,6 +525,60 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     shareStories: v,
                   ),
                 ),
+          ),
+          const SizedBox(height: 32),
+          Text(
+            'Connect an AI assistant',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Let Claude, ChatGPT, or Grok log meals and workouts to your '
+            'account by chatting naturally — e.g. "I ate a spice bag for '
+            'lunch" or "I did 200 skips".',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 8),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.smart_toy_outlined),
+            title: Text(
+              profile.hasApiKey ? 'API access enabled' : 'Not connected',
+            ),
+            subtitle:
+                profile.hasApiKey && profile.apiKeyCreatedAt != null
+                    ? Text(
+                      'Since ${DateFormat.yMMMd().format(profile.apiKeyCreatedAt!)}',
+                    )
+                    : null,
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (!profile.hasApiKey)
+                FilledButton.icon(
+                  onPressed: _generateApiKey,
+                  icon: const Icon(Icons.vpn_key_outlined),
+                  label: const Text('Generate API key'),
+                )
+              else ...[
+                OutlinedButton(
+                  onPressed: _regenerateApiKey,
+                  child: const Text('Regenerate key'),
+                ),
+                OutlinedButton(
+                  onPressed: _disconnectApiKey,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                    side: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                  child: const Text('Disconnect'),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 32),
           Text('Reminders', style: Theme.of(context).textTheme.titleMedium),

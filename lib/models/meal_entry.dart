@@ -38,6 +38,11 @@ enum MealEntrySource {
   barcode,
   savedMeal,
   recipe,
+
+  /// Logged via the AI-assistant integration (MCP server / REST API) —
+  /// see functions/lib/actions.js's logMealEntry, which writes this
+  /// exact string as `source`.
+  aiAssistant,
 }
 
 MealType _parseMealType(String? raw) {

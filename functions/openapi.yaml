@@ -1,0 +1,117 @@
+openapi: 3.1.0
+info:
+  title: Fitness Buddy
+  description: >
+    Log meals and workouts into a Fitness Buddy user's account on their
+    behalf. You (the assistant) are responsible for estimating calories and
+    macros from whatever the user describes eating — these endpoints just
+    save the numbers you provide. Call log_meal once per distinct meal and
+    log_activity once per exercise/activity.
+  version: "1.0.0"
+servers:
+  - url: https://us-central1-expense-tracker-71917.cloudfunctions.net
+security:
+  - bearerAuth: []
+paths:
+  /logMeal:
+    post:
+      operationId: logMeal
+      summary: Log one meal (with its estimated calories/macros) for the user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogMealRequest'
+      responses:
+        "200":
+          description: Meal logged.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+        "400":
+          description: Invalid request body.
+        "401":
+          description: Missing or invalid API key.
+  /logActivity:
+    post:
+      operationId: logActivity
+      summary: Log one exercise or activity for the user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogActivityRequest'
+      responses:
+        "200":
+          description: Activity logged.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+        "400":
+          description: Invalid request body.
+        "401":
+          description: Missing or invalid API key.
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        The personal API key generated in the Fitness Buddy app under
+        Settings > "Connect an AI assistant".
+  schemas:
+    LogMealRequest:
+      type: object
+      required: [mealType, foodName, calories]
+      properties:
+        mealType:
+          type: string
+          enum: [breakfast, morningSnack, lunch, afternoonSnack, dinner, eveningSnack]
+        foodName:
+          type: string
+          description: Short name of what was eaten, e.g. "Spice bag".
+        calories:
+          type: number
+          minimum: 0
+          description: Estimated total calories (kcal).
+        proteinG:
+          type: number
+          minimum: 0
+        carbG:
+          type: number
+          minimum: 0
+        fatG:
+          type: number
+          minimum: 0
+    LogActivityRequest:
+      type: object
+      required: [exerciseName, reps]
+      properties:
+        exerciseName:
+          type: string
+          description: e.g. "Skipping Rope", "Push-Up".
+        reps:
+          type: number
+          exclusiveMinimum: 0
+          description: Number of reps (or total count, e.g. skips) performed.
+        weightKg:
+          type: number
+          minimum: 0
+          description: Weight used in kg, if any. Omit for bodyweight/cardio.
+        muscleGroup:
+          type: string
+          description: >
+            One of Chest, Back, Legs, Shoulders, Arms, Core, Full body.
+            Defaults to "Full body" if omitted.
+        notes:
+          type: string

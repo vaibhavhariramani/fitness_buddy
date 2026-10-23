@@ -182,6 +182,15 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // API keys for the AI-assistant integration (MCP server + REST API,
+    // see functions/index.js: generateApiKey/revokeApiKey/logMeal/
+    // logActivity/mcp). Only the key's SHA-256 hash is ever stored here;
+    // lookups happen via the Cloud Functions admin SDK, which bypasses
+    // these rules entirely — clients never read or write this collection.
+    match /apiKeys/{hash} {
+      allow read, write: if false;
+    }
+
     // Moderation trail (Guideline 1.2) — a user can only ever file a report
     // as themselves, and never read, edit, or delete any report, including
     // their own. Reviewed via the Firebase console.

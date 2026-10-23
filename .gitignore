@@ -52,7 +52,6 @@ ui-debug.log
 
 # Cloud Functions
 functions/node_modules/
-functions/lib/
 
 # Local-only credentials — never commit
 tools/seed/service-account.json

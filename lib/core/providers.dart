@@ -5,6 +5,7 @@ import '../models/app_notification.dart';
 import '../models/user_profile.dart';
 import '../models/wellness_reminder.dart';
 import '../services/auth_service.dart';
+import '../services/integration_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
@@ -31,6 +32,9 @@ import '../services/repositories/workout_plan_repo.dart';
 final authServiceProvider = Provider<AuthService>((ref) => AuthService());
 final storageServiceProvider = Provider<StorageService>(
   (ref) => StorageService(),
+);
+final integrationServiceProvider = Provider<IntegrationService>(
+  (ref) => IntegrationService(),
 );
 
 /// A single, long-lived instance so scheduled reminders and the tap stream

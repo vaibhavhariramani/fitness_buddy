@@ -188,6 +188,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   static const _openApiUrl =
       'https://us-central1-expense-tracker-71917.cloudfunctions.net/openapiSpec';
 
+  static const _chatGptSteps = [
+    'Go to chatgpt.com > My GPTs > Create a GPT (or edit one you already '
+        'have).',
+    'Open the Configure tab, scroll down to Actions, and tap Create new '
+        'action.',
+    'Tap Import from URL and paste: $_openApiUrl',
+    'Under Authentication, choose API Key, set Auth Type to Bearer, and '
+        'paste the key above into the API Key field.',
+    'Save your GPT, then try it: "I ate a spice bag for lunch" or "I did '
+        '200 skips".',
+  ];
+
   Future<void> _generateApiKey() async {
     try {
       final key = await ref.read(integrationServiceProvider).generateApiKey();
@@ -300,10 +312,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     style: Theme.of(context).textTheme.labelLarge,
                   ),
                   const SizedBox(height: 4),
-                  const SelectableText(
-                    'Import from URL: $_openApiUrl\n'
-                    'Authentication: API key, Bearer, paste the key above.',
-                    style: TextStyle(fontSize: 12),
+                  ..._chatGptSteps.asMap().entries.map(
+                    (entry) => Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${entry.key + 1}. ',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Expanded(
+                            child: SelectableText(
+                              entry.value,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),

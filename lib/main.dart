@@ -47,9 +47,7 @@ Future<void> main() async {
 
   final prefs = await SharedPreferences.getInstance();
   final initialThemeMode = ThemeModeController.loadInitial(prefs);
-  final initialRestTimerDefault = RestTimerDefaultController.loadInitial(
-    prefs,
-  );
+  final initialRestTimerDefault = RestTimerDefaultController.loadInitial(prefs);
 
   // An explicit container (rather than a plain `ProviderScope`) so the
   // notification tap handler below — which fires from outside the widget

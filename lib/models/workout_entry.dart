@@ -74,8 +74,7 @@ class ExerciseLog {
     final avgWeight =
         sets.map((s) => s.weightKg).reduce((a, b) => a + b) / sets.length;
     final avgReps =
-        (sets.map((s) => s.reps).reduce((a, b) => a + b) / sets.length)
-            .round();
+        (sets.map((s) => s.reps).reduce((a, b) => a + b) / sets.length).round();
     return '${sets.length} x ${avgWeight.toStringAsFixed(0)}kg x $avgReps reps';
   }
 

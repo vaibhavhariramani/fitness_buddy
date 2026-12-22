@@ -186,9 +186,8 @@ class HomeShell extends ConsumerWidget {
                                         child: NavigationRail(
                                           selectedIndex: currentIndex,
                                           onDestinationSelected:
-                                              (i) => context.go(
-                                                _navItems[i].path,
-                                              ),
+                                              (i) =>
+                                                  context.go(_navItems[i].path),
                                           labelType:
                                               NavigationRailLabelType.all,
                                           leading: Column(
@@ -209,9 +208,7 @@ class HomeShell extends ConsumerWidget {
                                               const SizedBox(height: 8),
                                               themeToggle,
                                               IconButton(
-                                                icon: const Icon(
-                                                  Icons.logout,
-                                                ),
+                                                icon: const Icon(Icons.logout),
                                                 tooltip: 'Sign out',
                                                 onPressed:
                                                     () =>

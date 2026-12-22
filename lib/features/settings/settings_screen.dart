@@ -481,13 +481,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged:
                 (v) => _updatePrivacy(
                   profile,
-                  PrivacySettings(
-                    shareWeight: v,
-                    shareWorkouts: profile.privacy.shareWorkouts,
-                    shareStreak: profile.privacy.shareStreak,
-                    shareMeals: profile.privacy.shareMeals,
-                    shareStories: profile.privacy.shareStories,
-                  ),
+                  profile.privacy.copyWith(shareWeight: v),
                 ),
           ),
           SwitchListTile(
@@ -496,13 +490,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged:
                 (v) => _updatePrivacy(
                   profile,
-                  PrivacySettings(
-                    shareWeight: profile.privacy.shareWeight,
-                    shareWorkouts: v,
-                    shareStreak: profile.privacy.shareStreak,
-                    shareMeals: profile.privacy.shareMeals,
-                    shareStories: profile.privacy.shareStories,
-                  ),
+                  profile.privacy.copyWith(shareWorkouts: v),
                 ),
           ),
           SwitchListTile(
@@ -511,13 +499,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged:
                 (v) => _updatePrivacy(
                   profile,
-                  PrivacySettings(
-                    shareWeight: profile.privacy.shareWeight,
-                    shareWorkouts: profile.privacy.shareWorkouts,
-                    shareStreak: v,
-                    shareMeals: profile.privacy.shareMeals,
-                    shareStories: profile.privacy.shareStories,
-                  ),
+                  profile.privacy.copyWith(shareStreak: v),
                 ),
           ),
           SwitchListTile(
@@ -529,13 +511,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged:
                 (v) => _updatePrivacy(
                   profile,
-                  PrivacySettings(
-                    shareWeight: profile.privacy.shareWeight,
-                    shareWorkouts: profile.privacy.shareWorkouts,
-                    shareStreak: profile.privacy.shareStreak,
-                    shareMeals: v,
-                    shareStories: profile.privacy.shareStories,
-                  ),
+                  profile.privacy.copyWith(shareMeals: v),
                 ),
           ),
           SwitchListTile(
@@ -548,13 +524,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onChanged:
                 (v) => _updatePrivacy(
                   profile,
-                  PrivacySettings(
-                    shareWeight: profile.privacy.shareWeight,
-                    shareWorkouts: profile.privacy.shareWorkouts,
-                    shareStreak: profile.privacy.shareStreak,
-                    shareMeals: profile.privacy.shareMeals,
-                    shareStories: v,
-                  ),
+                  profile.privacy.copyWith(shareStories: v),
+                ),
+          ),
+          SwitchListTile(
+            title: const Text('Share my progress feed'),
+            subtitle: const Text(
+              'Off by default — lets friends swipe through the day-by-day '
+              'photos on your profile, including older ones. Weight, workouts '
+              'and meals only appear if shared above.',
+            ),
+            value: profile.privacy.shareProgressFeed,
+            onChanged:
+                (v) => _updatePrivacy(
+                  profile,
+                  profile.privacy.copyWith(shareProgressFeed: v),
                 ),
           ),
           const SizedBox(height: 32),

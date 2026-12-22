@@ -36,6 +36,7 @@ const _navItems = [
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
   _NavItem('/social', 'Social', Icons.people_outline),
+  _NavItem('/profile', 'Profile', Icons.person_outline),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
   _adminNavItem,
 ];
@@ -55,6 +56,7 @@ const _moreNavItems = [
   _NavItem('/expenses', 'Expenses', Icons.account_balance_wallet_outlined),
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
+  _NavItem('/profile', 'Profile', Icons.person_outline),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
 ];
 

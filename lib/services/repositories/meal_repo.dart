@@ -48,4 +48,31 @@ class MealRepo {
               snap.docs.map((d) => MealEntry.fromJson(d.id, d.data())).toList(),
         );
   }
+
+  /// Only entries with a photo attached, in no particular order — Firestore
+  /// can't sort by date when the inequality is on another field.
+  Stream<List<MealEntry>> watchWithPhotos(String uid) {
+    return _col(uid)
+        .where('photoUrl', isNull: false)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs.map((d) => MealEntry.fromJson(d.id, d.data())).toList(),
+        );
+  }
+
+  /// Entries dated from [start] up to but not including [end], oldest first.
+  Future<List<MealEntry>> getRange(
+    String uid,
+    DateTime start,
+    DateTime end,
+  ) async {
+    final snap =
+        await _col(uid)
+            .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+            .where('date', isLessThan: Timestamp.fromDate(end))
+            .orderBy('date')
+            .get();
+    return snap.docs.map((d) => MealEntry.fromJson(d.id, d.data())).toList();
+  }
 }

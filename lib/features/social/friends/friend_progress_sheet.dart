@@ -20,6 +20,9 @@ import '../../../shared/widgets/section_header.dart';
 import '../../exercises/providers/exercise_providers.dart';
 import '../../exercises/widgets/add_to_workout_dialog.dart'
     show resolveMuscleGroup;
+import '../../profile/pages/profile_screen.dart' show openProgressFeed;
+import '../../profile/providers/progress_feed_providers.dart';
+import '../../profile/widgets/progress_grid.dart';
 
 /// A friend's shared progress as a real report — weight trend, today's
 /// training, muscle-group volume, and today's meal photos (each gated by
@@ -38,6 +41,7 @@ class FriendProgressPage extends ConsumerWidget {
       lastLogDate: friend.lastLogDate,
     );
     final privacy = friend.privacy;
+    final feedScope = friendFeedScope(friend);
     final nothingShared =
         !privacy.shareWeight &&
         !privacy.shareWorkouts &&
@@ -103,6 +107,11 @@ class FriendProgressPage extends ConsumerWidget {
                 message: 'This friend hasn\'t shared their progress yet.',
               ),
             ),
+          if (feedScope != null)
+            _ProgressFeedSection(
+              scope: feedScope,
+              friendName: friend.displayName,
+            ),
           if (privacy.shareWeight) ...[
             _WeightSection(friendUid: friend.uid),
             const SizedBox(height: AppSpacing.xl),
@@ -115,6 +124,60 @@ class FriendProgressPage extends ConsumerWidget {
             _TodaysMealsSection(friendUid: friend.uid),
             const SizedBox(height: AppSpacing.xl),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The friend's most recent days; tapping one opens their whole feed there.
+/// Renders nothing until there's a photo to show.
+class _ProgressFeedSection extends ConsumerWidget {
+  static const _previewCount = 6;
+
+  final FeedScope scope;
+  final String friendName;
+
+  const _ProgressFeedSection({required this.scope, required this.friendName});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final days = ref.watch(progressFeedProvider(scope)).valueOrNull ?? const [];
+    if (days.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionHeader(
+            title: 'Progress feed',
+            trailing: TextButton(
+              onPressed:
+                  () => openProgressFeed(
+                    context,
+                    scope: scope,
+                    ownerName: friendName,
+                    day: days.first,
+                  ),
+              child: Text('See all ${days.length}'),
+            ),
+          ),
+          CustomScrollView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            slivers: [
+              ProgressGrid(
+                days: days.take(_previewCount).toList(),
+                onOpen:
+                    (i) => openProgressFeed(
+                      context,
+                      scope: scope,
+                      ownerName: friendName,
+                      day: days[i],
+                    ),
+              ),
+            ],
+          ),
         ],
       ),
     );

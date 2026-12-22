@@ -103,7 +103,10 @@ class MuscleReportsTab extends ConsumerWidget {
           for (final s in ordered)
             if (s.weeklySets > 0) s.muscleGroup: s.weeklySets,
         };
-        final totalWeeklySets = weeklySetsByGroup.values.fold(0, (a, b) => a + b);
+        final totalWeeklySets = weeklySetsByGroup.values.fold(
+          0,
+          (a, b) => a + b,
+        );
 
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
@@ -117,7 +120,12 @@ class MuscleReportsTab extends ConsumerWidget {
             const _PersonalRecordsSection(),
             const SizedBox(height: AppSpacing.lg),
             const SectionHeader(title: 'Weekly Volume'),
-            AppCard(child: SizedBox(height: 180, child: _WeeklySetsChart(stats: ordered))),
+            AppCard(
+              child: SizedBox(
+                height: 180,
+                child: _WeeklySetsChart(stats: ordered),
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             const SectionHeader(title: 'Muscle Detail'),
             for (final s in ordered) _MuscleCard(stats: s),
@@ -235,7 +243,10 @@ class _PersonalRecordsSection extends ConsumerWidget {
           return AppCard(
             child: Row(
               children: [
-                Icon(Icons.emoji_events_outlined, color: scheme.onSurfaceVariant),
+                Icon(
+                  Icons.emoji_events_outlined,
+                  color: scheme.onSurfaceVariant,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(

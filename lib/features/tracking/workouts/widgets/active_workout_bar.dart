@@ -34,7 +34,9 @@ class _ActiveWorkoutBarState extends ConsumerState<ActiveWorkoutBar> {
 
   void _tick() {
     if (!mounted) return;
-    setState(() => _elapsed = DateTime.now().difference(widget.draft.startedAt));
+    setState(
+      () => _elapsed = DateTime.now().difference(widget.draft.startedAt),
+    );
   }
 
   @override
@@ -67,11 +69,7 @@ class _ActiveWorkoutBarState extends ConsumerState<ActiveWorkoutBar> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                const Icon(
-                  Icons.fitness_center,
-                  color: Colors.white,
-                  size: 20,
-                ),
+                const Icon(Icons.fitness_center, color: Colors.white, size: 20),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

@@ -69,8 +69,11 @@ Read this before self-hosting a fork for anyone other than yourself.
   `lib/models/user_profile.dart`) to be on — friendship alone is not sufcient to read
   someone's weight log or stories, matching the toggle they actually see in Settings.
 - **Friendships require mutual consent.** A `friendships/{id}` doc can only be created with
-  `status: 'pending'` by the requester, and can only move to `'accepted'` by a signed-in user
-  who is one of the two parties on the document — one side can't silently friend the other.
+  `status: 'pending'` by the requester, and only the *other* party can move it to `'accepted'` —
+  one side can't silently friend the other. `functions/test/rules.test.js` covers this.
+- **Admins see accounts, not health data.** Uids listed in `admins` (writable only from the
+  Firebase console) can call `adminOverview`, which returns names, emails, sign-in times and
+  friend connections. It widens no Firestore rule.
 - **The CI/CD deploy job cannot be triggered by a fork or an external PR** — see
   [CONTRIBUTING.md](CONTRIBUTING.md#cicd-and-your-fork) for the specific mechanism
   (`push`-to-`main`-only trigger, plus a repository secret that doesn't exist outside this repo).
@@ -91,6 +94,9 @@ Read this before self-hosting a fork for anyone other than yourself.
   its own meal log). This only affects the writer's own data — see the friend-read gates above
   for what's actually cross-user-visible — but it means the app trusts its own client code to
   send sane data, not a server-side schema.
+- **Email lookups aren't secret.** Any signed-in user can check whether an email address has an
+  account, because that is how adding a friend works. Rules cap `userDirectory` queries at one
+  result, which prevents bulk downloads but not patient one-at-a-time enumeration.
 - **No rate limiting in application code.** Firebase Auth applies its own throttling to
   sign-in attempts; nothing else in this app limits request volume.
 - **Deleted data isn't cryptographically wiped.** Firestore/Storage deletes remove the document

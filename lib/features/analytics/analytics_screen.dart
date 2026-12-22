@@ -29,6 +29,7 @@ import '../exercises/pages/weekly_plan/weekly_plan_providers.dart';
 import '../exercises/providers/exercise_providers.dart';
 import '../exercises/widgets/add_to_workout_dialog.dart'
     show resolveMuscleGroup;
+import '../hydration/water_section.dart';
 import '../tracking/tracking_tab_provider.dart';
 import '../tracking/weight/weight_tab.dart';
 import '../tracking/workouts/pages/active_workout_page.dart';
@@ -98,6 +99,11 @@ class AnalyticsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: AppSpacing.xl),
             FadeSlideIn(delay: stagger * 2, child: _TodayNutritionSection()),
+            const SizedBox(height: AppSpacing.xl),
+            FadeSlideIn(
+              delay: stagger * 2,
+              child: WaterSection(weightKg: profile.currentWeightKg),
+            ),
             const SizedBox(height: AppSpacing.xl),
             FadeSlideIn(delay: stagger, child: const _ProteinInsightSection()),
             const SizedBox(height: AppSpacing.xl),

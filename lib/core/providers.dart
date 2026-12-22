@@ -5,16 +5,19 @@ import '../models/app_notification.dart';
 import '../models/user_profile.dart';
 import '../models/wellness_reminder.dart';
 import '../services/auth_service.dart';
+import '../services/data_export_service.dart';
 import '../services/integration_service.dart';
 import '../services/notification_service.dart';
 import '../services/push_notification_service.dart';
 import '../services/storage_service.dart';
+import '../services/repositories/admin_repo.dart';
 import '../services/repositories/chat_repo.dart';
 import '../services/repositories/custom_food_repo.dart';
 import '../services/repositories/expense_repo.dart';
 import '../services/repositories/favorite_food_repo.dart';
 import '../services/repositories/friend_repo.dart';
 import '../services/repositories/meal_repo.dart';
+import '../services/repositories/measurement_repo.dart';
 import '../services/repositories/notification_repo.dart';
 import '../services/repositories/recipe_repo.dart';
 import '../services/repositories/report_repo.dart';
@@ -22,6 +25,7 @@ import '../services/repositories/saved_meal_repo.dart';
 import '../services/repositories/story_repo.dart';
 import '../services/repositories/user_recipe_repo.dart';
 import '../services/repositories/user_repo.dart';
+import '../services/repositories/water_repo.dart';
 import '../services/repositories/week_schedule_repo.dart';
 import '../services/repositories/weekly_routine_repo.dart';
 import '../services/repositories/weight_repo.dart';
@@ -112,6 +116,22 @@ final friendRepoProvider = Provider<FriendRepo>((ref) => FriendRepo());
 final storyRepoProvider = Provider<StoryRepo>((ref) => StoryRepo());
 final chatRepoProvider = Provider<ChatRepo>((ref) => ChatRepo());
 final reportRepoProvider = Provider<ReportRepo>((ref) => ReportRepo());
+final waterRepoProvider = Provider<WaterRepo>((ref) => WaterRepo());
+final measurementRepoProvider = Provider<MeasurementRepo>(
+  (ref) => MeasurementRepo(),
+);
+final dataExportServiceProvider = Provider<DataExportService>(
+  (ref) => DataExportService(),
+);
+final adminRepoProvider = Provider<AdminRepo>((ref) => AdminRepo());
+
+/// Whether the signed-in user is listed in `admins` — decides if the Admin
+/// entry shows up in the navigation.
+final isAdminProvider = StreamProvider<bool>((ref) {
+  final uid = ref.watch(authStateProvider).valueOrNull?.uid;
+  if (uid == null) return Stream.value(false);
+  return ref.watch(adminRepoProvider).watchIsAdmin(uid);
+});
 
 /// Emits the current Firebase user, or null when signed out.
 final authStateProvider = StreamProvider<User?>((ref) {

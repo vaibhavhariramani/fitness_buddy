@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../core/navigation_key.dart';
 import '../core/providers.dart';
+import '../core/utils/login_redirect.dart';
+import '../features/admin/admin_screen.dart';
 import '../features/auth/screens/forgot_password_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/signup_screen.dart';
+import '../features/measurements/measurements_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/home/home_shell.dart';
 import '../features/analytics/analytics_screen.dart';
@@ -36,6 +39,9 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier(ref);
   ref.onDispose(refreshNotifier.dispose);
+  // Signing out shouldn't send the next person to sign in on this device to
+  // the previous person's last page, so only a fresh visit is remembered.
+  var wasSignedIn = false;
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -54,10 +60,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final goingToAuthRoute = loggingInRoutes.contains(state.matchedLocation);
 
       if (!isLoggedIn) {
-        return goingToAuthRoute ? null : '/login';
+        if (goingToAuthRoute) return null;
+        return wasSignedIn ? '/login' : loginLocationFor(state.uri);
       }
+      wasSignedIn = true;
 
-      if (goingToAuthRoute) return '/dashboard';
+      if (goingToAuthRoute) return afterLoginLocation(state.uri);
 
       // Gate everything except /onboarding behind a completed profile.
       final profileState = ref.read(userProfileProvider);
@@ -151,6 +159,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/settings',
             builder: (context, state) => const SettingsScreen(),
+          ),
+          GoRoute(
+            path: '/measurements',
+            builder: (context, state) => const MeasurementsScreen(),
+          ),
+          GoRoute(
+            path: '/admin',
+            builder: (context, state) => const AdminScreen(),
           ),
         ],
       ),

@@ -18,7 +18,7 @@ jobs:
       # Full history: gitleaks-action scans the commit range of a push, and a
       # shallow clone breaks it ("failed to scan Git repository") whenever a
       # push contains more than one commit.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -56,7 +56,7 @@ jobs:
     name: Build app
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Write firebase_options.dart
         run: printf '%s' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
@@ -88,7 +88,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Write firebase_options.dart
         run: printf '%s' "$FIREBASE_OPTIONS_DART" > lib/firebase_options.dart
@@ -105,13 +105,42 @@ jobs:
       - name: Run test suite
         run: flutter test
 
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      # The Firestore emulator needs Java 21 or newer.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - run: npm ci
+        working-directory: functions
+
+      - name: Cloud Functions unit tests
+        run: npm test
+        working-directory: functions
+
+      - name: Security rules tests
+        run: npm install -g firebase-tools@15 && npm run test:rules
+        working-directory: functions
+
   deploy:
     name: Deploy to Firebase Hosting
-    needs: [build, smoke-test]
+    needs: [scan, build, smoke-test, backend]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: actions/download-artifact@v4
         with:

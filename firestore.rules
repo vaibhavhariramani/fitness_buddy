@@ -10,17 +10,17 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
-    function friendshipId(a, b) {
+    function friendshipIdFor(a, b) {
       return a < b ? a + '_' + b : b + '_' + a;
     }
 
     function friendshipDoc(otherUid) {
-      return get(/databases/$(database)/documents/friendships/$(friendshipId(request.auth.uid, otherUid)));
+      return get(/databases/$(database)/documents/friendships/$(friendshipIdFor(request.auth.uid, otherUid)));
     }
 
     function isAcceptedFriend(otherUid) {
       return isSignedIn()
-        && exists(/databases/$(database)/documents/friendships/$(friendshipId(request.auth.uid, otherUid)))
+        && exists(/databases/$(database)/documents/friendships/$(friendshipIdFor(request.auth.uid, otherUid)))
         && friendshipDoc(otherUid).data.status == 'accepted';
     }
 
@@ -33,8 +33,21 @@ service cloud.firestore {
     // macros, streak and privacy settings — those stay locked to the full
     // profile doc below.
     match /userDirectory/{uid} {
-      allow read: if isSignedIn();
+      allow get: if isSignedIn();
+      // The app only ever looks up one exact email at a time. Capping the
+      // query size stops a signed-in user from downloading everyone's email
+      // address in a single request.
+      allow list: if isSignedIn() && request.query.limit <= 1;
       allow write: if isOwner(uid);
+    }
+
+    // Who may open the in-app /admin page. Added by hand in the Firebase
+    // console (document id = the admin's uid) — no client can grant itself
+    // access. The page's data comes from the adminOverview Cloud Function,
+    // so being an admin does not widen any other rule in this file.
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
     }
 
     match /users/{uid} {
@@ -65,6 +78,14 @@ service cloud.firestore {
         allow read: if isOwner(uid)
           || (isAcceptedFriend(uid) && ownerProfile(uid).data.privacy.shareWorkouts == true);
         allow write: if isOwner(uid);
+      }
+
+      match /waterLogs/{day} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /measurements/{measurementId} {
+        allow read, write: if isOwner(uid);
       }
 
       match /expenses/{expenseId} {
@@ -130,18 +151,42 @@ service cloud.firestore {
     match /friendships/{friendshipId} {
       allow read: if isSignedIn() && request.auth.uid in resource.data.uids;
       allow create: if isSignedIn()
+        && request.resource.data.uids.size() == 2
         && request.auth.uid in request.resource.data.uids
+        && friendshipId == friendshipIdFor(
+            request.resource.data.uids[0], request.resource.data.uids[1])
         && request.resource.data.status == 'pending'
         && request.resource.data.requestedBy == request.auth.uid;
+      // Only the person who *received* the request can accept it — otherwise
+      // anyone could request and self-accept to read a stranger's data.
       allow update: if isSignedIn()
         && request.auth.uid in resource.data.uids
-        && request.resource.data.status == 'accepted';
+        && request.auth.uid != resource.data.requestedBy
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'accepted'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
       allow delete: if isSignedIn() && request.auth.uid in resource.data.uids;
     }
 
     match /chats/{chatId} {
-      allow read, update: if isSignedIn() && request.auth.uid in resource.data.participantUids;
-      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participantUids;
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participantUids;
+      // Only the preview fields sendMessage() maintains. Leaving the type or
+      // participants editable would let a blocked user turn a direct chat
+      // into a "group" and keep messaging past canMessage() below.
+      allow update: if isSignedIn()
+        && request.auth.uid in resource.data.participantUids
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastMessage', 'lastMessageAt']);
+      // Direct chats between accepted friends only. The app has no way to
+      // start a group chat yet, and a client-made "group" would otherwise be
+      // a way to message strangers.
+      allow create: if isSignedIn()
+        && request.resource.data.type == 'direct'
+        && request.resource.data.participantUids.size() == 2
+        && request.auth.uid in request.resource.data.participantUids
+        && isAcceptedFriend(request.resource.data.participantUids[0] == request.auth.uid
+            ? request.resource.data.participantUids[1]
+            : request.resource.data.participantUids[0]);
       allow delete: if false;
 
       match /messages/{messageId} {

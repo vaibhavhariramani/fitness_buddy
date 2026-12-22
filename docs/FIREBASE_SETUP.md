@@ -130,7 +130,8 @@ It needs the Blaze plan, because the list comes from a Cloud Function.
 1. Deploy the function and rules: `firebase deploy --only functions,firestore`
 2. Sign in to the app and open `/admin`. It shows your user ID and a **Copy user ID** button.
 3. In the Firebase console, open **Firestore → Data**, create a collection named `admins`, and add
-   a document whose **ID** is that user ID. It needs no fields.
+   a document whose **ID** is that user ID. The
+   console asks for one field; `role` = `admin` will do, the app doesn't read it.
 
 The page unlocks straight away. Delete the document to remove access.
 

@@ -7,12 +7,17 @@ class WeightEntry {
   final String? note;
   final String? photoUrl;
 
+  /// Small copy of [photoUrl] for grids and lists. Null for photos uploaded
+  /// before thumbnails existed, until ThumbnailBackfill gets to them.
+  final String? thumbUrl;
+
   const WeightEntry({
     required this.id,
     required this.date,
     required this.weightKg,
     this.note,
     this.photoUrl,
+    this.thumbUrl,
   });
 
   Map<String, dynamic> toJson() => {
@@ -20,6 +25,7 @@ class WeightEntry {
     'weightKg': weightKg,
     'note': note,
     'photoUrl': photoUrl,
+    'thumbUrl': thumbUrl,
   };
 
   factory WeightEntry.fromJson(String id, Map<String, dynamic> json) =>
@@ -29,5 +35,6 @@ class WeightEntry {
         weightKg: (json['weightKg'] as num).toDouble(),
         note: json['note'] as String?,
         photoUrl: json['photoUrl'] as String?,
+        thumbUrl: json['thumbUrl'] as String?,
       );
 }

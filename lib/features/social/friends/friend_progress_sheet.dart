@@ -167,6 +167,7 @@ class _ProgressFeedSection extends ConsumerWidget {
             physics: const NeverScrollableScrollPhysics(),
             slivers: [
               ProgressGrid(
+                uid: scope.uid,
                 days: days.take(_previewCount).toList(),
                 onOpen:
                     (i) => openProgressFeed(
@@ -523,7 +524,7 @@ class _TodaysMealsSection extends ConsumerWidget {
                       child: Stack(
                         children: [
                           CachedNetworkImage(
-                            imageUrl: meal.photoUrl!,
+                            imageUrl: meal.thumbUrl ?? meal.photoUrl!,
                             width: 120,
                             height: 140,
                             fit: BoxFit.cover,

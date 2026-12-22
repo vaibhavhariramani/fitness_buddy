@@ -14,6 +14,12 @@ class ProgressSlide {
   /// Null only for a workout logged without a photo.
   final String? photoUrl;
 
+  /// Small copy of [photoUrl], if one has been made.
+  final String? thumbUrl;
+
+  /// Id of the meal, workout or weight log behind the slide.
+  final String logId;
+
   /// What the slide is of, e.g. "Lunch · Paneer bowl" or "71.2 kg".
   final String label;
 
@@ -25,6 +31,8 @@ class ProgressSlide {
     required this.kind,
     required this.date,
     this.photoUrl,
+    this.thumbUrl,
+    required this.logId,
     required this.label,
     this.meal,
     this.workout,
@@ -70,6 +78,8 @@ List<ProgressDay> buildProgressDays({
       if (m.photoUrl != null)
         ProgressSlide(
           photoUrl: m.photoUrl,
+          thumbUrl: m.thumbUrl,
+          logId: m.id,
           kind: ProgressSlideKind.meal,
           date: m.date,
           label: [
@@ -82,6 +92,8 @@ List<ProgressDay> buildProgressDays({
       if (w.photoUrl != null || w.exercises.isNotEmpty)
         ProgressSlide(
           photoUrl: w.photoUrl,
+          thumbUrl: w.thumbUrl,
+          logId: w.id,
           kind: ProgressSlideKind.workout,
           date: w.date,
           label:
@@ -93,6 +105,8 @@ List<ProgressDay> buildProgressDays({
       if (w.photoUrl != null)
         ProgressSlide(
           photoUrl: w.photoUrl,
+          thumbUrl: w.thumbUrl,
+          logId: w.id,
           kind: ProgressSlideKind.weight,
           date: w.date,
           label: '${w.weightKg.toStringAsFixed(1)} kg',

@@ -79,6 +79,10 @@ class MealEntry {
   final MealEntrySource source;
   final String? sourceFoodId;
   final String? photoUrl;
+
+  /// Small copy of [photoUrl] for grids and lists. Null for photos uploaded
+  /// before thumbnails existed, until ThumbnailBackfill gets to them.
+  final String? thumbUrl;
   final bool manualEntry;
   final DateTime createdAt;
 
@@ -101,6 +105,7 @@ class MealEntry {
     this.source = MealEntrySource.manualQuickAdd,
     this.sourceFoodId,
     this.photoUrl,
+    this.thumbUrl,
     this.manualEntry = false,
     required this.createdAt,
   });
@@ -123,6 +128,7 @@ class MealEntry {
     'source': source.name,
     'sourceFoodId': sourceFoodId,
     'photoUrl': photoUrl,
+    'thumbUrl': thumbUrl,
     'manualEntry': manualEntry,
     'createdAt': Timestamp.fromDate(createdAt),
   };
@@ -146,6 +152,7 @@ class MealEntry {
     source: _parseSource(json['source'] as String?),
     sourceFoodId: json['sourceFoodId'] as String?,
     photoUrl: json['photoUrl'] as String?,
+    thumbUrl: json['thumbUrl'] as String?,
     manualEntry: json['manualEntry'] as bool? ?? false,
     createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
   );

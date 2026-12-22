@@ -101,7 +101,7 @@ class _EntryRow extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(6),
               child: CachedNetworkImage(
-                imageUrl: entry.photoUrl!,
+                imageUrl: entry.thumbUrl ?? entry.photoUrl!,
                 width: 40,
                 height: 40,
                 fit: BoxFit.cover,

@@ -25,12 +25,14 @@ Future<void> postWorkoutStory({
 }) async {
   String? photoUrl;
   if (photoBytes != null) {
-    photoUrl = await ref
+    final photo = await ref
         .read(storageServiceProvider)
         .uploadWorkoutPhoto(uid: uid, workoutId: saved.id, bytes: photoBytes);
     await ref.read(workoutRepoProvider).update(uid, saved.id, {
-      'photoUrl': photoUrl,
+      'photoUrl': photo.url,
+      'thumbUrl': photo.thumbUrl,
     });
+    photoUrl = photo.url;
   }
 
   final setCount = saved.exercises.fold<int>(0, (n, e) => n + e.sets.length);

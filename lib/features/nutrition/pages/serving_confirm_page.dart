@@ -163,11 +163,12 @@ class _ServingConfirmPageState extends ConsumerState<ServingConfirmPage> {
 
       if (_photoBytes != null) {
         try {
-          final url = await ref
+          final photo = await ref
               .read(storageServiceProvider)
               .uploadMealPhoto(uid: uid, mealId: mealId, bytes: _photoBytes!);
           await ref.read(mealRepoProvider).update(uid, mealId, {
-            'photoUrl': url,
+            'photoUrl': photo.url,
+            'thumbUrl': photo.thumbUrl,
           });
 
           final now = DateTime.now();
@@ -178,7 +179,7 @@ class _ServingConfirmPageState extends ConsumerState<ServingConfirmPage> {
                 Story(
                   id: '',
                   type: StoryType.meal,
-                  photoUrl: url,
+                  photoUrl: photo.url,
                   mealName: food.name,
                   mealTypeLabel: widget.mealType.label,
                   calories: entry.calories,

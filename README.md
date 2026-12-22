@@ -193,7 +193,9 @@ Adding foods, exercise photos or accessibility fixes is a good way to start. See
 ## 🔐 Privacy & security
 
 - No ads and no analytics.
-- Friends see only what you switch on, and you can export or delete all your data from Settings.
+- Only friends you accept can see your logs, and each kind has its own switch in Settings. The
+  progress feed starts switched off; the others start on.
+- You can export or delete all your data from Settings.
 - Data is stored in Firebase. It is not end-to-end encrypted, so whoever runs the Firebase project
   can read it.
 - [SECURITY.md](SECURITY.md) explains the security model and its limits. Please

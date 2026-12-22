@@ -26,6 +26,7 @@ const _navItems = [
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
   _NavItem('/social', 'Social', Icons.people_outline),
+  _NavItem('/profile', 'Profile', Icons.person_outline),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
 ];
 
@@ -43,6 +44,7 @@ const _moreNavItems = [
   _NavItem('/expenses', 'Expenses', Icons.account_balance_wallet_outlined),
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
+  _NavItem('/profile', 'Profile', Icons.person_outline),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
 ];
 
@@ -186,9 +188,8 @@ class HomeShell extends ConsumerWidget {
                                         child: NavigationRail(
                                           selectedIndex: currentIndex,
                                           onDestinationSelected:
-                                              (i) => context.go(
-                                                _navItems[i].path,
-                                              ),
+                                              (i) =>
+                                                  context.go(_navItems[i].path),
                                           labelType:
                                               NavigationRailLabelType.all,
                                           leading: Column(
@@ -209,9 +210,7 @@ class HomeShell extends ConsumerWidget {
                                               const SizedBox(height: 8),
                                               themeToggle,
                                               IconButton(
-                                                icon: const Icon(
-                                                  Icons.logout,
-                                                ),
+                                                icon: const Icon(Icons.logout),
                                                 tooltip: 'Sign out',
                                                 onPressed:
                                                     () =>

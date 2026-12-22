@@ -1,9 +1,7 @@
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Captures whatever's wrapped in a [RepaintBoundary] keyed with
@@ -35,11 +33,9 @@ mixin ShareCaptureMixin<T extends StatefulWidget> on State<T> {
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       final bytes = byteData!.buffer.asUint8List();
 
-      final dir = await getTemporaryDirectory();
-      final file = File(
-        '${dir.path}/${fileNamePrefix}_${DateTime.now().millisecondsSinceEpoch}.png',
-      );
-      await file.writeAsBytes(bytes);
+      // In-memory rather than a temp file, which doesn't exist on web.
+      final fileName =
+          '${fileNamePrefix}_${DateTime.now().millisecondsSinceEpoch}.png';
 
       final buttonBox =
           shareButtonKey.currentContext?.findRenderObject() as RenderBox?;
@@ -49,7 +45,8 @@ mixin ShareCaptureMixin<T extends StatefulWidget> on State<T> {
               : null;
 
       await Share.shareXFiles(
-        [XFile(file.path)],
+        [XFile.fromData(bytes, mimeType: 'image/png', name: fileName)],
+        fileNameOverrides: [fileName],
         text: text,
         sharePositionOrigin: sharePositionOrigin,
       );

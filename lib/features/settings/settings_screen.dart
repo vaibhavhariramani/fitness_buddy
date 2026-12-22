@@ -12,6 +12,7 @@ import '../../core/utils/calculations.dart';
 import '../../models/user_profile.dart';
 import '../auth/providers/auth_controller.dart';
 import '../../services/health_service.dart';
+import '../data_export/export_data_tile.dart';
 import '../tracking/workouts/rest_timer_default_controller.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -702,6 +703,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             onTap: () => context.go('/wellness-reminders'),
           ),
           const SizedBox(height: 8),
+          const ExportDataTile(),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.privacy_tip_outlined),

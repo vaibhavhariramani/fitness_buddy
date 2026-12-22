@@ -21,6 +21,7 @@ const _navItems = [
   _NavItem('/dashboard', 'Dashboard', Icons.dashboard_outlined),
   _NavItem('/tracking', 'Tracking', Icons.checklist_outlined),
   _NavItem('/exercises', 'Exercises', Icons.fitness_center_outlined),
+  _NavItem('/measurements', 'Measurements', Icons.straighten),
   _NavItem('/wellness-reminders', 'Wellness', Icons.self_improvement_outlined),
   _NavItem('/expenses', 'Expenses', Icons.account_balance_wallet_outlined),
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
@@ -39,6 +40,7 @@ const _primaryNavItems = [
 ];
 
 const _moreNavItems = [
+  _NavItem('/measurements', 'Measurements', Icons.straighten),
   _NavItem('/wellness-reminders', 'Wellness', Icons.self_improvement_outlined),
   _NavItem('/expenses', 'Expenses', Icons.account_balance_wallet_outlined),
   _NavItem('/diet-suggestion', 'Diet Plan', Icons.restaurant_menu_outlined),
@@ -46,16 +48,21 @@ const _moreNavItems = [
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
 ];
 
+/// Only shown to accounts listed in `admins` (see [isAdminProvider]).
+const _adminNavItem = _NavItem(
+  '/admin',
+  'Admin',
+  Icons.admin_panel_settings_outlined,
+);
+
 class HomeShell extends ConsumerWidget {
   final Widget child;
 
   const HomeShell({required this.child, super.key});
 
-  int _currentIndex(BuildContext context) {
+  int _currentIndex(BuildContext context, List<_NavItem> navItems) {
     final location = GoRouterState.of(context).matchedLocation;
-    final index = _navItems.indexWhere(
-      (item) => location.startsWith(item.path),
-    );
+    final index = navItems.indexWhere((item) => location.startsWith(item.path));
     return index == -1 ? 0 : index;
   }
 
@@ -68,17 +75,21 @@ class HomeShell extends ConsumerWidget {
     );
   }
 
-  Future<void> _showMoreSheet(BuildContext context) async {
+  Future<void> _showMoreSheet(
+    BuildContext context,
+    List<_NavItem> items,
+  ) async {
     final location = GoRouterState.of(context).matchedLocation;
     await showModalBottomSheet(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder:
           (sheetContext) => SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final item in _moreNavItems)
+                for (final item in items)
                   ListTile(
                     leading: Icon(item.icon),
                     title: Text(item.label),
@@ -99,7 +110,9 @@ class HomeShell extends ConsumerWidget {
     final profile = ref.watch(userProfileProvider).valueOrNull;
     final activeWorkout = ref.watch(activeWorkoutSessionProvider);
     final isWide = MediaQuery.sizeOf(context).width >= 900;
-    final currentIndex = _currentIndex(context);
+    final isAdmin = ref.watch(isAdminProvider).valueOrNull ?? false;
+    final navItems = [..._navItems, if (isAdmin) _adminNavItem];
+    final currentIndex = _currentIndex(context, navItems);
     final primaryIndex = _primaryIndex(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final themeToggle = IconButton(
@@ -112,7 +125,7 @@ class HomeShell extends ConsumerWidget {
     );
 
     final destinations =
-        _navItems
+        navItems
             .map(
               (item) => NavigationRailDestination(
                 icon: Icon(item.icon),
@@ -187,7 +200,7 @@ class HomeShell extends ConsumerWidget {
                                           selectedIndex: currentIndex,
                                           onDestinationSelected:
                                               (i) =>
-                                                  context.go(_navItems[i].path),
+                                                  context.go(navItems[i].path),
                                           labelType:
                                               NavigationRailLabelType.all,
                                           leading: Column(
@@ -248,7 +261,10 @@ class HomeShell extends ConsumerWidget {
                     primaryIndex == -1 ? _primaryNavItems.length : primaryIndex,
                 onDestinationSelected: (i) {
                   if (i == _primaryNavItems.length) {
-                    _showMoreSheet(context);
+                    _showMoreSheet(context, [
+                      ..._moreNavItems,
+                      if (isAdmin) _adminNavItem,
+                    ]);
                   } else {
                     context.go(_primaryNavItems[i].path);
                   }

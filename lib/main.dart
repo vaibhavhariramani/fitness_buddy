@@ -1,9 +1,14 @@
 import 'dart:developer' as developer;
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,8 +22,23 @@ import 'features/tracking/workouts/rest_timer_default_controller.dart';
 import 'firebase_options.dart';
 import 'services/push_notification_service.dart';
 
+/// Points the app at `firebase emulators:start` instead of the live project:
+/// `flutter run -d chrome --dart-define=USE_FIREBASE_EMULATORS=true`.
+const _useEmulators = bool.fromEnvironment('USE_FIREBASE_EMULATORS');
+
+Future<void> _connectToEmulators() async {
+  const host = 'localhost';
+  await FirebaseAuth.instance.useAuthEmulator(host, 9099);
+  FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
+  FirebaseFunctions.instance.useFunctionsEmulator(host, 5001);
+  await FirebaseStorage.instance.useStorageEmulator(host, 9199);
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Real paths on web (/admin, not /#/admin), so typed and bookmarked
+  // addresses open the right page. Does nothing on Android and iOS.
+  usePathUrlStrategy();
 
   // Flutter's default release-mode ErrorWidget renders as a blank grey box
   // with no text — a widget that throws during build would look exactly
@@ -37,6 +57,7 @@ Future<void> main() async {
   ErrorWidget.builder = (details) => _AppErrorWidget(details: details);
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (_useEmulators) await _connectToEmulators();
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
   await Hive.initFlutter();

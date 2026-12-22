@@ -12,6 +12,7 @@ const path = require("path");
 const {generateKeyPair, verifyApiKey} = require("./lib/apiKeyAuth");
 const {logMealEntry, logActivityEntry} = require("./lib/actions");
 const {buildMcpApp} = require("./lib/mcpServer");
+const {loadAdminOverview} = require("./lib/admin");
 
 const OPENAPI_SPEC = fs.readFileSync(
     path.join(__dirname, "openapi.yaml"), "utf8",
@@ -376,7 +377,7 @@ const USER_SUBCOLLECTIONS = [
   "weightLogs", "meals", "workouts", "personalRecords", "expenses",
   "workoutPlans", "weeklyRoutine", "weekSchedule", "wellnessReminders",
   "customFoods", "favoriteFoods", "savedMeals", "stories", "userRecipes",
-  "fcmTokens", "notifications",
+  "fcmTokens", "notifications", "waterLogs", "measurements",
 ];
 
 /**
@@ -425,6 +426,11 @@ exports.deleteAccount = onCall(async (request) => {
   await db.collection("users").doc(uid).delete();
   await db.collection("userDirectory").doc(uid).delete();
 
+  // Without this an AI assistant still holding the key could keep writing
+  // meals and workouts under a uid that no longer exists.
+  const apiKeys = await db.collection("apiKeys").where("uid", "==", uid).get();
+  for (const doc of apiKeys.docs) await doc.ref.delete();
+
   const friendships = await db.collection("friendships")
       .where("uids", "array-contains", uid)
       .get();
@@ -450,6 +456,25 @@ exports.deleteAccount = onCall(async (request) => {
 
   logger.info(`deleteAccount: fully deleted uid=${uid}`);
   return {success: true};
+});
+
+/**
+ * Every account with its last activity and friend connections, for the
+ * in-app `/admin` page. Limited to uids with an `admins/{uid}` doc, which can
+ * only be created from the Firebase console (see firestore.rules). Runs
+ * server-side because sign-in times live in Firebase Auth, which clients
+ * can't list, and so that health data never has to be readable by an admin's
+ * browser: loadAdminOverview returns account and activity fields only.
+ */
+exports.adminOverview = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "You must be signed in.");
+  }
+  const adminDoc = await db.collection("admins").doc(request.auth.uid).get();
+  if (!adminDoc.exists) {
+    throw new HttpsError("permission-denied", "This account isn't an admin.");
+  }
+  return loadAdminOverview(db, getAuth());
 });
 
 /**

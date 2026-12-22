@@ -122,6 +122,25 @@ flutter run                # whatever device/emulator is connected
 On first run, sign up, complete onboarding (weight/height/goals), and you should land on a
 fully working, empty dashboard — your own backend, your own data.
 
+## Admin page
+
+`/admin` lists everyone who signed up, when they were last active, and who is friends with whom.
+It needs the Blaze plan, because the list comes from a Cloud Function.
+
+1. Deploy the function and rules: `firebase deploy --only functions,firestore`
+2. Sign in to the app and open `/admin`. It shows your user ID and a **Copy user ID** button.
+3. In the Firebase console, open **Firestore → Data**, create a collection named `admins`, and add
+   a document whose **ID** is that user ID. It needs no fields.
+
+The page unlocks straight away. Delete the document to remove access.
+
+## Local emulators
+
+```bash
+firebase emulators:start --only auth,functions,firestore,storage
+flutter run -d chrome --dart-define=USE_FIREBASE_EMULATORS=true
+```
+
 ## Android release builds (signing)
 
 Only needed if you're building a release APK/AAB to publish somewhere yourself. Debug builds

@@ -80,7 +80,15 @@ The app is also responsive down to phone width and up to tablet — see
 - "Cook This" — ingredient-overlap recipe matching against a seeded recipe set
 
 ### Social
-- Friend requests, privacy-gated shared progress, 1:1 and group chat
+- Friend requests, privacy-gated shared progress, 1:1 chat
+
+### Water, measurements & your data
+- One-tap water logging on the dashboard, with a daily goal based on body weight
+- Body measurements (waist, chest, hips, arm, thigh, neck) with change since the first reading
+- Export your data from Settings as spreadsheets (CSV) or a full JSON backup
+
+### Admin page
+- `/admin` lists every account with sign-up date, last activity and friend connections, for accounts you mark as admin — see [setup](docs/FIREBASE_SETUP.md#admin-page)
 
 ### Platform polish
 - Light/dark theme, mobile-first responsive layout (curated bottom nav + "More" sheet on phones), pill buttons, hairline-bordered cards, and the Inter typeface — see `lib/app/theme.dart`
@@ -89,7 +97,7 @@ The app is also responsive down to phone width and up to tablet — see
 
 - **Flutter** (Web, Android, iOS) with **Riverpod** (hand-written `StateNotifier`s) for state management
 - **go_router** for navigation
-- **Firebase**: Authentication, Firestore, Storage, Hosting (no Cloud Functions)
+- **Firebase**: Authentication, Firestore, Storage, Hosting, Cloud Functions (Node 22)
 - **fl_chart** for charts, **mobile_scanner** for barcode scanning, **cached_network_image** for offline-friendly image caching, **Hive** for local favorites/recents
 
 ## Architecture
@@ -148,12 +156,13 @@ Store listing — nothing here points at the original app's infrastructure. See
 
 ## CI/CD
 
-`.github/workflows/ci-cd.yml` runs on every push/PR to `main` with four stages:
+`.github/workflows/ci-cd.yml` runs on every push/PR to `main` with five stages:
 
 1. **Scan code** — `flutter analyze`, `dart format --set-exit-if-changed`, and a secret scan ([gitleaks](https://github.com/gitleaks/gitleaks-action))
 2. **Build app** — `flutter build web --release`, uploaded as a build artifact
 3. **Smoke test** — `flutter test` (unit tests covering BMI/TDEE calculations, streak logic, and PR detection)
-4. **Deploy** — deploys the built artifact to Firebase Hosting (`fitness-buddy` site), **only on pushes to `main`**, after scan/build/test all pass
+4. **Backend checks** — Cloud Functions unit tests and security-rules tests against the Firestore emulator
+5. **Deploy** — deploys the built artifact to Firebase Hosting (`fitness-buddy` site), **only on pushes to `main`**, after every other stage passes. Rules and Cloud Functions are not deployed by CI; run `firebase deploy --only functions,firestore` yourself
 
 Since `lib/firebase_options.dart` isn't in the repo, each of the first three jobs reconstructs it
 from a repo secret before running any `flutter` command.

@@ -4,7 +4,7 @@
 # just run the app, use the published image: ghcr.io/vaibhavhariramani/fitness_buddy
 
 # The web output is the same on every platform, so build it only once.
-FROM --platform=$BUILDPLATFORM ghcr.io/cirruslabs/flutter:3.29.2 AS build
+FROM --platform=$BUILDPLATFORM ghcr.io/cirruslabs/flutter:3.44.0 AS build
 WORKDIR /app
 COPY pubspec.yaml pubspec.lock ./
 RUN flutter pub get

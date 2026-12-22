@@ -11,7 +11,7 @@ RUN flutter pub get
 COPY . .
 RUN flutter build web --release --no-web-resources-cdn
 
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/build/web /usr/share/nginx/html
 EXPOSE 8080

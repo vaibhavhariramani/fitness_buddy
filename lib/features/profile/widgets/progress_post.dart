@@ -81,7 +81,7 @@ class ProgressPost extends StatelessWidget {
               ],
             ),
           ),
-          _Carousel(slides: day.slides),
+          _Carousel(uid: scope.uid, slides: day.slides),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -98,9 +98,10 @@ class ProgressPost extends StatelessWidget {
 }
 
 class _Carousel extends StatefulWidget {
+  final String uid;
   final List<ProgressSlide> slides;
 
-  const _Carousel({required this.slides});
+  const _Carousel({required this.uid, required this.slides});
 
   @override
   State<_Carousel> createState() => _CarouselState();
@@ -121,6 +122,19 @@ class _CarouselState extends State<_Carousel> {
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _onPageChanged(int i) {
+    setState(() => _index = i);
+    // Someone swiping will most likely swipe again.
+    if (i + 1 >= widget.slides.length) return;
+    final next = widget.slides[i + 1].photoUrl;
+    if (next == null) return;
+    precacheImage(
+      ProgressPhotoImage.fullImage(next),
+      context,
+      onError: (_, _) {},
+    );
   }
 
   void _step(int delta) => _controller.animateToPage(
@@ -152,8 +166,9 @@ class _CarouselState extends State<_Carousel> {
                 child: PageView.builder(
                   controller: _controller,
                   itemCount: slides.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) => _Slide(slide: slides[i]),
+                  onPageChanged: _onPageChanged,
+                  itemBuilder:
+                      (context, i) => _Slide(uid: widget.uid, slide: slides[i]),
                 ),
               ),
               if (slides.length > 1)
@@ -209,9 +224,10 @@ class _CarouselState extends State<_Carousel> {
 }
 
 class _Slide extends StatelessWidget {
+  final String uid;
   final ProgressSlide slide;
 
-  const _Slide({required this.slide});
+  const _Slide({required this.uid, required this.slide});
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +240,7 @@ class _Slide extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ProgressPhotoImage(url: photoUrl),
+          ProgressPhotoImage(uid: uid, slide: slide),
           Positioned(
             top: AppSpacing.sm,
             left: AppSpacing.sm,

@@ -123,11 +123,12 @@ class WeightTab extends ConsumerWidget {
 
     if (pickedPhoto != null) {
       try {
-        final url = await ref
+        final photo = await ref
             .read(storageServiceProvider)
             .uploadWeightPhoto(uid: uid, logId: entryId, bytes: pickedPhoto);
         await ref.read(weightRepoProvider).update(uid, entryId, {
-          'photoUrl': url,
+          'photoUrl': photo.url,
+          'thumbUrl': photo.thumbUrl,
         });
 
         final now = DateTime.now();
@@ -138,7 +139,7 @@ class WeightTab extends ConsumerWidget {
               Story(
                 id: '',
                 type: StoryType.weight,
-                photoUrl: url,
+                photoUrl: photo.url,
                 weightKg: weight,
                 createdAt: now,
                 expiresAt: now.add(const Duration(hours: 24)),
@@ -206,7 +207,7 @@ class WeightTab extends ConsumerWidget {
                           : ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: CachedNetworkImage(
-                              imageUrl: entry.photoUrl!,
+                              imageUrl: entry.thumbUrl ?? entry.photoUrl!,
                               width: 40,
                               height: 40,
                               fit: BoxFit.cover,

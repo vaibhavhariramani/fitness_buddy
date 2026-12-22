@@ -44,6 +44,8 @@ dependencies:
   shimmer: ^3.0.0
   flutter_svg: ^2.0.10+1
   path_parsing: ^1.1.0
+  # JPEG encoding for photo thumbnails (dart:ui can only write PNG)
+  image: ^4.5.4
 
   # Nutrition tracking
   http: ^1.2.2

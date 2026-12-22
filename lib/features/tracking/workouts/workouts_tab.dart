@@ -166,7 +166,7 @@ class _WorkoutsTabState extends ConsumerState<WorkoutsTab> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: CachedNetworkImage(
-                                imageUrl: workout.photoUrl!,
+                                imageUrl: workout.thumbUrl ?? workout.photoUrl!,
                                 width: 36,
                                 height: 36,
                                 fit: BoxFit.cover,

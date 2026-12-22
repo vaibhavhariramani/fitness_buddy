@@ -109,12 +109,17 @@ class WorkoutEntry {
   final DateTime createdAt;
   final String? photoUrl;
 
+  /// Small copy of [photoUrl] for grids and lists. Null for photos uploaded
+  /// before thumbnails existed, until ThumbnailBackfill gets to them.
+  final String? thumbUrl;
+
   const WorkoutEntry({
     required this.id,
     required this.date,
     required this.exercises,
     required this.createdAt,
     this.photoUrl,
+    this.thumbUrl,
   });
 
   Map<String, dynamic> toJson() => {
@@ -122,6 +127,7 @@ class WorkoutEntry {
     'exercises': exercises.map((e) => e.toJson()).toList(),
     'createdAt': Timestamp.fromDate(createdAt),
     'photoUrl': photoUrl,
+    'thumbUrl': thumbUrl,
   };
 
   factory WorkoutEntry.fromJson(
@@ -138,5 +144,6 @@ class WorkoutEntry {
             .toList(),
     createdAt: (json['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     photoUrl: json['photoUrl'] as String?,
+    thumbUrl: json['thumbUrl'] as String?,
   );
 }

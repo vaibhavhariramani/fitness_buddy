@@ -170,6 +170,7 @@ void main() {
                     slides: [
                       for (final label in ['First', 'Second'])
                         ProgressSlide(
+                          logId: "w",
                           photoUrl: 'https://example.com/$label.jpg',
                           kind: ProgressSlideKind.meal,
                           date: date,

@@ -33,7 +33,14 @@ Future<Uint8List?> pickPhotoFromCameraOrGallery(BuildContext context) async {
   );
   if (source == null) return null;
 
-  final file = await ImagePicker().pickImage(source: source, imageQuality: 80);
+  // Big enough to stay sharp full-screen; a phone's original is several times
+  // this size, slow to load, and can exceed the 5 MB storage.rules allows.
+  final file = await ImagePicker().pickImage(
+    source: source,
+    imageQuality: 80,
+    maxWidth: 1600,
+    maxHeight: 1600,
+  );
   if (file == null) return null;
   return file.readAsBytes();
 }

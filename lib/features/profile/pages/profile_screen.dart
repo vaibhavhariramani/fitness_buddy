@@ -73,6 +73,7 @@ class ProfileScreen extends ConsumerWidget {
                               ),
                             )
                             : ProgressGrid(
+                              uid: scope.uid,
                               days: days,
                               onOpen:
                                   (i) => openProgressFeed(

@@ -1,16 +1,25 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../shared/utils/thumbnail.dart';
 import '../models/progress_day.dart';
+import '../providers/thumbnail_backfill.dart';
 import 'workout_infographic.dart';
 
 /// Instagram-style square thumbnails, one per day. Returns a sliver.
 class ProgressGrid extends StatelessWidget {
+  final String uid;
   final List<ProgressDay> days;
   final ValueChanged<int> onOpen;
 
-  const ProgressGrid({super.key, required this.days, required this.onOpen});
+  const ProgressGrid({
+    super.key,
+    required this.uid,
+    required this.days,
+    required this.onOpen,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +31,18 @@ class ProgressGrid extends StatelessWidget {
       ),
       itemCount: days.length,
       itemBuilder:
-          (context, i) => _DayTile(day: days[i], onTap: () => onOpen(i)),
+          (context, i) =>
+              _DayTile(uid: uid, day: days[i], onTap: () => onOpen(i)),
     );
   }
 }
 
 class _DayTile extends StatelessWidget {
+  final String uid;
   final ProgressDay day;
   final VoidCallback onTap;
 
-  const _DayTile({required this.day, required this.onTap});
+  const _DayTile({required this.uid, required this.day, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +59,7 @@ class _DayTile extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (cover.photoUrl != null)
-            ProgressPhotoImage(url: cover.photoUrl!, cacheWidth: 480)
+            ProgressPhotoImage(uid: uid, slide: cover, thumbnail: true)
           else
             WorkoutThumbnail(workout: cover.workout!),
           const DecoratedBox(
@@ -95,29 +106,75 @@ class _DayTile extends StatelessWidget {
 
 /// A logged photo with the placeholder/error treatment shared by the grid
 /// and the carousel.
-class ProgressPhotoImage extends StatelessWidget {
-  final String url;
-  final int? cacheWidth;
+///
+/// The grid asks for the [thumbnail]. The carousel shows the thumbnail, which
+/// is usually loaded already, until the full photo arrives over it.
+class ProgressPhotoImage extends ConsumerStatefulWidget {
+  final String uid;
+  final ProgressSlide slide;
+  final bool thumbnail;
 
-  const ProgressPhotoImage({super.key, required this.url, this.cacheWidth});
+  const ProgressPhotoImage({
+    super.key,
+    required this.uid,
+    required this.slide,
+    this.thumbnail = false,
+  });
+
+  /// Wide enough for the carousel on a high-density screen.
+  static const _fullWidth = 1200;
+
+  static ImageProvider fullImage(String url) =>
+      ResizeImage(CachedNetworkImageProvider(url), width: _fullWidth);
+
+  @override
+  ConsumerState<ProgressPhotoImage> createState() => _ProgressPhotoImageState();
+}
+
+class _ProgressPhotoImageState extends ConsumerState<ProgressPhotoImage> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(thumbnailBackfillProvider).enqueue(widget.uid, widget.slide);
+  }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return CachedNetworkImage(
+    final blank = ColoredBox(color: scheme.surfaceContainerHigh);
+    final photoUrl = widget.slide.photoUrl!;
+    final thumbUrl = widget.slide.thumbUrl;
+
+    CachedNetworkImage image(
+      String url,
+      int cacheWidth, {
+      Widget? placeholder,
+    }) => CachedNetworkImage(
       imageUrl: url,
       fit: BoxFit.cover,
       memCacheWidth: cacheWidth,
-      placeholder:
-          (context, url) => ColoredBox(color: scheme.surfaceContainerHigh),
+      fadeInDuration: const Duration(milliseconds: 150),
+      fadeOutDuration: const Duration(milliseconds: 150),
+      // Keeps the photo up when its thumbnail is made while on screen.
+      useOldImageOnUrlChange: true,
+      placeholder: (_, _) => placeholder ?? blank,
       errorWidget:
-          (context, url, error) => ColoredBox(
-            color: scheme.surfaceContainerHigh,
-            child: Icon(
-              Icons.broken_image_outlined,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
+          (_, _, _) =>
+              placeholder ??
+              ColoredBox(
+                color: scheme.surfaceContainerHigh,
+                child: Icon(
+                  Icons.broken_image_outlined,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+    );
+
+    if (widget.thumbnail) return image(thumbUrl ?? photoUrl, thumbnailWidth);
+    return image(
+      photoUrl,
+      ProgressPhotoImage._fullWidth,
+      placeholder: thumbUrl == null ? null : image(thumbUrl, thumbnailWidth),
     );
   }
 }

@@ -1,0 +1,14 @@
+.git
+.github
+.dart_tool
+.firebase
+build
+docs
+functions
+tools
+store_assets
+test
+android
+ios
+**/node_modules
+**/*.log

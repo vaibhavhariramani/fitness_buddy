@@ -1,0 +1,105 @@
+name: Release
+
+# Publishes a GitHub release for a version tag:
+#   git tag v1.2.0 && git push origin v1.2.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.29.2'
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the tag against pubspec.yaml and CHANGELOG.md
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          pubspec="$(sed -nE 's/^version: ([^+]+).*/\1/p' pubspec.yaml)"
+          if [ "$version" != "$pubspec" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match pubspec.yaml version $pubspec"
+            exit 1
+          fi
+          awk -v v="$version" '
+            /^## \[/ { found = index($0, "## [" v "]") == 1; next }
+            /^\[[^]]+\]: / { found = 0 }
+            found
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no notes for $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/firebase-config
+        with:
+          options: ${{ secrets.FIREBASE_OPTIONS_DART }}
+          required: 'true'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # All optional; docs/FIREBASE_SETUP.md explains how to add them. Without
+      # the keystore the APK gets a throwaway key, so it can't update an
+      # earlier install.
+      - name: Android config and signing
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else
+            dart tools/ci/make_google_services.dart
+            printf '\n> Google sign-in is not available in this APK. Use email sign-in, or install from Google Play.\n' >> release-notes.md
+          fi
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            {
+              echo "storeFile=$RUNNER_TEMP/release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/key.properties
+          else
+            echo "::warning::No release keystore, signing with a throwaway key"
+            printf '\n> This APK is signed with a temporary key. Uninstall any earlier version before installing it.\n' >> release-notes.md
+          fi
+
+      - run: flutter build apk --release
+      - run: flutter build web --release --no-web-resources-cdn
+
+      - name: Collect files
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/fitness-buddy-$VERSION.apk"
+          (cd build/web && zip -qr "$GITHUB_WORKSPACE/dist/fitness-buddy-web-$VERSION.zip" .)
+          (cd dist && sha256sum -- * > SHA256SUMS)
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Fitness Buddy $GITHUB_REF_NAME" --notes-file release-notes.md

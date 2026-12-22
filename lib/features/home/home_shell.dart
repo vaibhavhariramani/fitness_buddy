@@ -17,6 +17,15 @@ class _NavItem {
   const _NavItem(this.path, this.label, this.icon);
 }
 
+/// Only shown to accounts listed in `admins` (see [isAdminProvider]).
+const _adminNavItem = _NavItem(
+  '/admin',
+  'Admin',
+  Icons.admin_panel_settings_outlined,
+);
+
+/// The admin entry has to stay last: hiding it must not shift the indexes the
+/// navigation rail reports for the other items.
 const _navItems = [
   _NavItem('/dashboard', 'Dashboard', Icons.dashboard_outlined),
   _NavItem('/tracking', 'Tracking', Icons.checklist_outlined),
@@ -28,6 +37,7 @@ const _navItems = [
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
   _NavItem('/social', 'Social', Icons.people_outline),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
+  _adminNavItem,
 ];
 
 /// Phone-width bottom bar only shows these four directly, plus a trailing
@@ -47,13 +57,6 @@ const _moreNavItems = [
   _NavItem('/food-recommendation', 'Cook This', Icons.soup_kitchen_outlined),
   _NavItem('/settings', 'Settings', Icons.settings_outlined),
 ];
-
-/// Only shown to accounts listed in `admins` (see [isAdminProvider]).
-const _adminNavItem = _NavItem(
-  '/admin',
-  'Admin',
-  Icons.admin_panel_settings_outlined,
-);
 
 class HomeShell extends ConsumerWidget {
   final Widget child;
@@ -111,7 +114,10 @@ class HomeShell extends ConsumerWidget {
     final activeWorkout = ref.watch(activeWorkoutSessionProvider);
     final isWide = MediaQuery.sizeOf(context).width >= 900;
     final isAdmin = ref.watch(isAdminProvider).valueOrNull ?? false;
-    final navItems = [..._navItems, if (isAdmin) _adminNavItem];
+    final navItems = [
+      for (final item in _navItems)
+        if (isAdmin || item != _adminNavItem) item,
+    ];
     final currentIndex = _currentIndex(context, navItems);
     final primaryIndex = _primaryIndex(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -200,7 +206,7 @@ class HomeShell extends ConsumerWidget {
                                           selectedIndex: currentIndex,
                                           onDestinationSelected:
                                               (i) =>
-                                                  context.go(navItems[i].path),
+                                                  context.go(_navItems[i].path),
                                           labelType:
                                               NavigationRailLabelType.all,
                                           leading: Column(

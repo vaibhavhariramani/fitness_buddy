@@ -79,9 +79,6 @@ The app is also responsive down to phone width and up to tablet — see
 - Rule-based diet suggestion (calorie/macro plan derived from TDEE)
 - "Cook This" — ingredient-overlap recipe matching against a seeded recipe set
 
-### Social
-- Friend requests, privacy-gated shared progress, 1:1 chat
-
 ### Water, measurements & your data
 - One-tap water logging on the dashboard, with a daily goal based on body weight
 - Body measurements (waist, chest, hips, arm, thigh, neck) with change since the first reading
@@ -89,6 +86,9 @@ The app is also responsive down to phone width and up to tablet — see
 
 ### Admin page
 - `/admin` lists every account with sign-up date, last activity and friend connections, for accounts you mark as admin — see [setup](docs/FIREBASE_SETUP.md#admin-page)
+
+### Social
+- Friend requests, privacy-gated shared progress, 1:1 and group chat
 
 ### Platform polish
 - Light/dark theme, mobile-first responsive layout (curated bottom nav + "More" sheet on phones), pill buttons, hairline-bordered cards, and the Inter typeface — see `lib/app/theme.dart`

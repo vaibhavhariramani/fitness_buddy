@@ -191,7 +191,10 @@ class WorkoutSummaryPage extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Exercises', style: Theme.of(context).textTheme.titleSmall),
+                    Text(
+                      'Exercises',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                     const SizedBox(height: AppSpacing.sm),
                     for (final e in entry.exercises)
                       Padding(

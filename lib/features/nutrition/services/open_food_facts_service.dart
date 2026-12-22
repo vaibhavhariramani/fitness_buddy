@@ -41,9 +41,9 @@ class OpenFoodFactsService implements FoodDatabaseService {
     final q = query.trim();
     if (q.isEmpty) return const [];
 
-    final uri = Uri.parse('$_searchBase/search').replace(
-      queryParameters: {'q': q, 'fields': _fields, 'page_size': '20'},
-    );
+    final uri = Uri.parse(
+      '$_searchBase/search',
+    ).replace(queryParameters: {'q': q, 'fields': _fields, 'page_size': '20'});
     final res = await _get(uri);
     final hits = (jsonDecode(res.body)['hits'] as List? ?? const []);
 

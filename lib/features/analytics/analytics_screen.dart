@@ -822,9 +822,8 @@ class _MuscleThisWeekSection extends ConsumerWidget {
                     children: [
                       GestureDetector(
                         onTap: () {
-                          ref
-                              .read(pendingExercisesTabProvider.notifier)
-                              .state = 3; // Muscle Reports tab
+                          ref.read(pendingExercisesTabProvider.notifier).state =
+                              3; // Muscle Reports tab
                           context.push('/exercises');
                         },
                         child: MuscleBodyDiagram(trainedSets: setsByGroup),

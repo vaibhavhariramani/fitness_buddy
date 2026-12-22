@@ -16,6 +16,7 @@ import '../features/exercises/pages/exercises_screen.dart';
 import '../features/exercises/pages/exercise_details/exercise_details_screen.dart';
 import '../features/diet_suggestion/diet_suggestion_screen.dart';
 import '../features/food_recommendation/food_recommendation_screen.dart';
+import '../features/profile/pages/profile_screen.dart';
 import '../features/social/social_screen.dart';
 import '../features/social/chat/chat_thread_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -142,6 +143,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder:
                 (context, state) =>
                     ChatThreadScreen(chatId: state.pathParameters['chatId']!),
+          ),
+          GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
           ),
           GoRoute(
             path: '/settings',

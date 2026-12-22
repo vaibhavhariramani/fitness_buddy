@@ -17,13 +17,39 @@ class PrivacySettings {
   /// main way friends stay engaged with each other, so it's opt-out.
   final bool shareStories;
 
+  /// Whether friends can browse this user's progress feed. Off by default,
+  /// unlike the flags above: the feed reaches back over every photo ever
+  /// logged, and those were posted as stories that disappear after 24h.
+  /// What shows up in it still follows [shareWeight], [shareWorkouts] and
+  /// [shareMeals].
+  final bool shareProgressFeed;
+
   const PrivacySettings({
     this.shareWeight = true,
     this.shareWorkouts = true,
     this.shareStreak = true,
     this.shareMeals = true,
     this.shareStories = true,
+    this.shareProgressFeed = false,
   });
+
+  PrivacySettings copyWith({
+    bool? shareWeight,
+    bool? shareWorkouts,
+    bool? shareStreak,
+    bool? shareMeals,
+    bool? shareStories,
+    bool? shareProgressFeed,
+  }) {
+    return PrivacySettings(
+      shareWeight: shareWeight ?? this.shareWeight,
+      shareWorkouts: shareWorkouts ?? this.shareWorkouts,
+      shareStreak: shareStreak ?? this.shareStreak,
+      shareMeals: shareMeals ?? this.shareMeals,
+      shareStories: shareStories ?? this.shareStories,
+      shareProgressFeed: shareProgressFeed ?? this.shareProgressFeed,
+    );
+  }
 
   Map<String, dynamic> toJson() => {
     'shareWeight': shareWeight,
@@ -31,6 +57,7 @@ class PrivacySettings {
     'shareStreak': shareStreak,
     'shareMeals': shareMeals,
     'shareStories': shareStories,
+    'shareProgressFeed': shareProgressFeed,
   };
 
   factory PrivacySettings.fromJson(Map<String, dynamic>? json) {
@@ -41,6 +68,7 @@ class PrivacySettings {
       shareStreak: json['shareStreak'] as bool? ?? true,
       shareMeals: json['shareMeals'] as bool? ?? true,
       shareStories: json['shareStories'] as bool? ?? true,
+      shareProgressFeed: json['shareProgressFeed'] as bool? ?? false,
     );
   }
 }

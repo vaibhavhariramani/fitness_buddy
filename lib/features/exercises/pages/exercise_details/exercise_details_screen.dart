@@ -254,16 +254,13 @@ class _ExerciseDetailsScreenState extends ConsumerState<ExerciseDetailsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Row(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: const Icon(Icons.swap_horiz),
-                  label: const Text('Replace'),
-                  onPressed: () => _replace(exercise),
-                ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.swap_horiz),
+                label: const Text('Replace'),
+                onPressed: () => _replace(exercise),
               ),
               const SizedBox(width: 12),
               Expanded(
-                flex: 2,
                 child: FilledButton.icon(
                   icon: const Icon(Icons.add),
                   label: const Text('Add To Workout'),

@@ -19,17 +19,17 @@ storage.rules             Storage security rules
 docs/FIREBASE_SETUP.md    step-by-step Firebase backend setup
 ```
 
-See the [README](README.md#architecture) for more on the flat-vs-nested model convention.
+Models used by several features, such as meals and workouts, live in `lib/models/`, with their
+Firestore access in `lib/services/repositories/`. Types only one feature needs stay inside that
+feature's folder.
 
 ## Running for development
 
-You'll need your own Firebase project — see **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**
-for the full walkthrough. Once that's done:
+You don't need a Firebase account: the app runs against local emulators. The commands are in the
+[README](README.md#-build-from-source). To use your own Firebase project instead, follow
+**[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**.
 
-```bash
-flutter pub get
-flutter run -d chrome     # or any connected device/emulator
-```
+For sample data to work with, see [tools/screenshots](tools/screenshots/README.md).
 
 ## Before opening a PR
 
@@ -70,12 +70,25 @@ live app from a fork or an external PR:
   `pull_request` events, so opening a PR (from a fork or otherwise) cannot trigger it.
 - It also requires a repository secret (`FIREBASE_SERVICE_ACCOUNT`) that only exists on this
   repository. A fork's copy of the workflow has no way to obtain it.
-- GitHub doesn't expose repository secrets to workflow runs triggered by pull requests from
-  forks at all, by default — so even the non-deploy jobs (`scan`/`build`/`smoke-test`) will show
-  as failing on an external contributor's fork PR until they add their own
-  `FIREBASE_OPTIONS_DART` secret pointing at their own Firebase project (see
-  [FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)). That's expected — it means your fork can't
-  accidentally (or otherwise) affect the real deployment.
+- GitHub doesn't expose repository secrets to pull requests from forks. Those runs use
+  `lib/firebase_options.dart.example` instead, so the checks still work, but the result can't reach
+  the live backend.
+
+## CI/CD workflows
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| `ci-cd.yml` | pull requests, `main` | Analyzes, formats, scans for secrets, builds and tests. On `main` it then deploys the web app |
+| `container.yml` | `main`, version tags, Docker changes | Builds the Docker image, checks that it serves the app, publishes it to GHCR |
+| `release.yml` | version tags | Publishes a GitHub release with the APK and web bundle |
+| `pages.yml` | changes to `docs/` on `main` | Publishes the landing page |
+
+Rules and Cloud Functions are not deployed by CI. The maintainer runs
+`firebase deploy --only functions,firestore`.
+
+The deploy needs two repository secrets: `FIREBASE_OPTIONS_DART` (the contents of the file
+`flutterfire configure` generates) and `FIREBASE_SERVICE_ACCOUNT` (Firebase console → Project
+settings → Service accounts → Generate new private key).
 
 ## Reporting bugs
 
@@ -87,6 +100,10 @@ recording helps a lot for UI issues.
 
 See **[SECURITY.md](SECURITY.md)** — please don't open a public issue for anything that could
 be used against another user's data.
+
+## Code of Conduct
+
+By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

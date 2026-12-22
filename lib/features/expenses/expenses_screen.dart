@@ -329,7 +329,13 @@ class _CategoryBarChart extends StatelessWidget {
             sideTitles: SideTitles(showTitles: false),
           ),
           leftTitles: AxisTitles(
-            sideTitles: SideTitles(showTitles: true, reservedSize: 40),
+            // The padded maximum is an odd number that lands on top of the
+            // next label.
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              maxIncluded: false,
+            ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
@@ -418,7 +424,13 @@ class _NoteBarChart extends StatelessWidget {
             sideTitles: SideTitles(showTitles: false),
           ),
           leftTitles: AxisTitles(
-            sideTitles: SideTitles(showTitles: true, reservedSize: 36),
+            // The padded maximum is an odd number that lands on top of the
+            // next label.
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 44,
+              maxIncluded: false,
+            ),
           ),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(

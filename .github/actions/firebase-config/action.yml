@@ -1,0 +1,33 @@
+name: Firebase config
+description: >
+  Writes lib/firebase_options.dart from a repository secret. Pull requests from
+  forks and Dependabot can't read secrets, so they get the template instead,
+  which is enough to analyze, test and build.
+
+inputs:
+  options:
+    description: Contents of lib/firebase_options.dart
+    required: false
+    default: ''
+  required:
+    description: Fail when the secret is missing. Set it for anything published.
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        OPTIONS: ${{ inputs.options }}
+        REQUIRED: ${{ inputs.required }}
+      run: |
+        if [ -n "$OPTIONS" ]; then
+          printf '%s' "$OPTIONS" > lib/firebase_options.dart
+        elif [ "$REQUIRED" = "true" ]; then
+          echo "::error::The FIREBASE_OPTIONS_DART secret is missing"
+          exit 1
+        else
+          echo "::notice::No FIREBASE_OPTIONS_DART secret, using the template"
+          cp lib/firebase_options.dart.example lib/firebase_options.dart
+        fi

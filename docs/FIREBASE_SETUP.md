@@ -130,15 +130,19 @@ It needs the Blaze plan, because the list comes from a Cloud Function.
 1. Deploy the function and rules: `firebase deploy --only functions,firestore`
 2. Sign in to the app and open `/admin`. It shows your user ID and a **Copy user ID** button.
 3. In the Firebase console, open **Firestore → Data**, create a collection named `admins`, and add
-   a document whose **ID** is that user ID. The
-   console asks for one field; `role` = `admin` will do, the app doesn't read it.
+   a document whose **ID** is that user ID. The console asks for one field; `role` = `admin` will
+   do, because the app doesn't read it.
 
 The page unlocks straight away. Delete the document to remove access.
 
 ## Local emulators
 
+To run everything locally without a Firebase project, use the template config:
+
 ```bash
-firebase emulators:start --only auth,functions,firestore,storage
+cp lib/firebase_options.dart.example lib/firebase_options.dart
+npm ci --prefix functions
+firebase emulators:start --project demo-fitness-buddy --only auth,functions,firestore,storage
 flutter run -d chrome --dart-define=USE_FIREBASE_EMULATORS=true
 ```
 
@@ -163,6 +167,20 @@ Only needed if you're building a release APK/AAB to publish somewhere yourself. 
 3. `flutter build appbundle --release` — `android/app/build.gradle.kts` picks up
    `key.properties` automatically when present, and falls back to the debug key when it's
    absent (so a fresh clone without a keystore still builds fine for local testing).
+
+### Releases from GitHub
+
+Pushing a tag such as `v1.1.0` runs `.github/workflows/release.yml`, which builds the APK and web
+bundle and publishes them with the notes from `CHANGELOG.md`. The tag has to match the version in
+`pubspec.yaml`. It needs the `FIREBASE_OPTIONS_DART` secret; these are optional:
+
+| Secret | Without it |
+|---|---|
+| `GOOGLE_SERVICES_JSON`: contents of `android/app/google-services.json` | Google sign-in doesn't work in the APK |
+| `ANDROID_KEYSTORE_BASE64`: output of `base64 -w0 upload-keystore.jks` | Each APK has a throwaway signature, so people must uninstall the old one first |
+| `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | Needed with the keystore |
+
+Google sign-in also needs the keystore's SHA-1 fingerprint registered in the Firebase console.
 
 ## Troubleshooting
 

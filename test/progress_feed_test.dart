@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_buddy/core/utils/calculations.dart';
 import 'package:fitness_buddy/features/profile/models/progress_day.dart';
 import 'package:fitness_buddy/features/profile/providers/progress_feed_providers.dart';
+import 'package:fitness_buddy/features/profile/widgets/photo_stats.dart';
 import 'package:fitness_buddy/features/profile/widgets/progress_post.dart';
+import 'package:fitness_buddy/features/profile/widgets/workout_infographic.dart';
 import 'package:fitness_buddy/models/meal_entry.dart';
 import 'package:fitness_buddy/models/user_profile.dart';
 import 'package:fitness_buddy/models/weight_entry.dart';
@@ -73,7 +75,7 @@ void main() {
       );
       expect(days, hasLength(1));
       expect(days.single.date, DateTime(2026, 1, 5));
-      expect(days.single.photos.map((p) => p.url), [
+      expect(days.single.slides.map((s) => s.photoUrl), [
         'weight',
         'workout',
         'meal',
@@ -93,7 +95,20 @@ void main() {
       ]);
     });
 
-    test('a day without photos is not a post', () {
+    test('a workout without a photo still gets a slide, after the photos', () {
+      final days = buildProgressDays(
+        meals: [_meal(DateTime(2026, 1, 5, 20), photo: 'meal')],
+        workouts: [
+          _workout(DateTime(2026, 1, 5, 9)),
+          _workout(DateTime(2026, 1, 4, 9)),
+        ],
+      );
+      expect(days, hasLength(2));
+      expect(days.first.slides.map((s) => s.photoUrl), ['meal', null]);
+      expect(days.last.slides.single.workout, isNotNull);
+    });
+
+    test('a day with only photoless meals is not a post', () {
       expect(buildProgressDays(meals: [_meal(DateTime(2026, 1, 5))]), isEmpty);
     });
   });
@@ -152,11 +167,11 @@ void main() {
                   ownerName: 'Me',
                   day: ProgressDay(
                     date: date,
-                    photos: [
+                    slides: [
                       for (final label in ['First', 'Second'])
-                        ProgressPhoto(
-                          url: 'https://example.com/$label.jpg',
-                          kind: ProgressPhotoKind.meal,
+                        ProgressSlide(
+                          photoUrl: 'https://example.com/$label.jpg',
+                          kind: ProgressSlideKind.meal,
                           date: date,
                           label: label,
                         ),
@@ -196,6 +211,51 @@ void main() {
       expect(find.textContaining('800 kcal · 40 g protein'), findsOneWidget);
       expect(find.text('Bench Press: 1 x 60kg x 8 reps'), findsOneWidget);
       expect(find.text('Bench Press'), findsOneWidget);
+    });
+
+    testWidgets('meal photos chart their macros', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(home: MealPhotoStats(meal: _meal(date))),
+      );
+      expect(find.text('400 kcal'), findsOneWidget);
+      expect(find.text('Protein 20g'), findsOneWidget);
+    });
+
+    testWidgets('the workout infographic fits a small slide', (tester) async {
+      final workout = WorkoutEntry(
+        id: 'w',
+        date: date,
+        createdAt: date,
+        exercises: [
+          for (var i = 0; i < 9; i++)
+            ExerciseLog(
+              name: 'A very long exercise name number $i',
+              muscleGroup: 'Chest',
+              isPr: i == 0,
+              sets:
+                  i == 8
+                      ? const []
+                      : const [ExerciseSet(reps: 10, weightKg: 100)],
+            ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: 280,
+                height: 350,
+                child: WorkoutInfographic(workout: workout),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('8,000'), findsOneWidget);
+      expect(find.text('+3 more'), findsOneWidget);
     });
   });
 }

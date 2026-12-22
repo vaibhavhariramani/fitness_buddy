@@ -531,7 +531,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: const Text('Share my progress feed'),
             subtitle: const Text(
               'Off by default — lets friends swipe through the day-by-day '
-              'photos on your profile, including older ones. Weight, workouts '
+              'posts on your profile, including older ones. Weight, workouts '
               'and meals only appear if shared above.',
             ),
             value: profile.privacy.shareProgressFeed,

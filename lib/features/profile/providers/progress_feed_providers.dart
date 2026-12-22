@@ -38,9 +38,9 @@ final _photoMealsProvider = StreamProvider.autoDispose
       (ref, uid) => ref.watch(mealRepoProvider).watchWithPhotos(uid),
     );
 
-final _photoWorkoutsProvider = StreamProvider.autoDispose
+final _workoutsProvider = StreamProvider.autoDispose
     .family<List<WorkoutEntry>, String>(
-      (ref, uid) => ref.watch(workoutRepoProvider).watchWithPhotos(uid),
+      (ref, uid) => ref.watch(workoutRepoProvider).watchAll(uid),
     );
 
 final _photoWeightsProvider = StreamProvider.autoDispose
@@ -48,7 +48,7 @@ final _photoWeightsProvider = StreamProvider.autoDispose
       (ref, uid) => ref.watch(weightRepoProvider).watchWithPhotos(uid),
     );
 
-/// The feed itself: one post per day that has at least one photo.
+/// The feed itself: one post per day that has a photo or a workout.
 final progressFeedProvider = Provider.autoDispose
     .family<AsyncValue<List<ProgressDay>>, FeedScope>((ref, scope) {
       final meals =
@@ -57,7 +57,7 @@ final progressFeedProvider = Provider.autoDispose
               : const AsyncData(<MealEntry>[]);
       final workouts =
           scope.workouts
-              ? ref.watch(_photoWorkoutsProvider(scope.uid))
+              ? ref.watch(_workoutsProvider(scope.uid))
               : const AsyncData(<WorkoutEntry>[]);
       final weights =
           scope.weight

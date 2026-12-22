@@ -131,7 +131,7 @@ class FriendProgressPage extends ConsumerWidget {
 }
 
 /// The friend's most recent days; tapping one opens their whole feed there.
-/// Renders nothing until there's a photo to show.
+/// Renders nothing until there's a post to show.
 class _ProgressFeedSection extends ConsumerWidget {
   static const _previewCount = 6;
 

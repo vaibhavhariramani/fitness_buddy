@@ -64,10 +64,10 @@ class ProfileScreen extends ConsumerWidget {
                             ? SliverToBoxAdapter(
                               child: EmptyState(
                                 icon: Icons.photo_library_outlined,
-                                title: 'No progress photos yet',
+                                title: 'No progress yet',
                                 message:
-                                    'Add a photo when you log a meal, workout '
-                                    'or weight. Each day becomes a post here.',
+                                    'Log a workout, or add a photo to a meal '
+                                    'or weigh-in. Each day becomes a post here.',
                                 actionLabel: 'Log something',
                                 onAction: () => context.go('/tracking'),
                               ),

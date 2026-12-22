@@ -1,218 +1,221 @@
-<p align="center">
-  <img src="assets/branding/logo.svg" alt="Fitness Buddy logo" width="96" height="96">
-</p>
-
-<h1 align="center">Fitness Buddy</h1>
-
-<p align="center">
-  A Flutter (web-first, also Android/iOS) app for tracking body transformation and fitness
-  progress — workouts, nutrition, weight, and expenses — backed by Firebase.
-</p>
-
-<p align="center">
-  <a href="https://github.com/vaibhavhariramani/fitness_buddy/actions/workflows/ci-cd.yml">
-    <img src="https://github.com/vaibhavhariramani/fitness_buddy/actions/workflows/ci-cd.yml/badge.svg" alt="CI/CD status">
-  </a>
-  <a href="https://fitness-buddy.web.app">
-    <img src="https://img.shields.io/badge/demo-fitness--buddy.web.app-2E7D32" alt="Live demo">
-  </a>
-  <a href="https://play.google.com/store/apps/details?id=com.fitnessbuddy.fitness_buddy">
-    <img src="https://img.shields.io/badge/Play%20Store-live-3DDC84?logo=google-play&logoColor=white" alt="On Google Play">
-  </a>
-  <a href="LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License">
-  </a>
-</p>
-
-**Live web app:** [fitness-buddy.web.app](https://fitness-buddy.web.app) · **Android:**
-[Google Play](https://play.google.com/store/apps/details?id=com.fitnessbuddy.fitness_buddy)
-
-## Screenshots
-
 <div align="center">
-<table>
-<tr>
-<td align="center"><img src="docs/screenshots/dashboard.png" alt="Dashboard" width="200"><br><sub><b>Dashboard</b> — streak, weight trend, today's nutrition</sub></td>
-<td align="center"><img src="docs/screenshots/exercises.png" alt="Exercise library" width="200"><br><sub><b>Exercise library</b> — searchable catalog with photos</sub></td>
-<td align="center"><img src="docs/screenshots/nutrition.png" alt="Nutrition tracker" width="200"><br><sub><b>Nutrition</b> — macro targets & meal log</sub></td>
-<td align="center"><img src="docs/screenshots/wellness.png" alt="Wellness reminders" width="200"><br><sub><b>Wellness reminders</b> — medicine/yoga/meditation alarms</sub></td>
-</tr>
-</table>
+
+<a href="https://fitness-buddy.web.app"><img src="docs/assets/banner.jpg" alt="Fitness Buddy: workouts, meals, weight and habits in one free, open-source app" width="100%"></a>
+
+**Log workouts, meals and weight in one place, see your progress, and share only what you choose with friends.**
+
+[![CI](https://img.shields.io/github/actions/workflow/status/vaibhavhariramani/fitness_buddy/ci-cd.yml?branch=main&label=CI&logo=githubactions&logoColor=white&color=2E7D32&labelColor=12351A)](https://github.com/vaibhavhariramani/fitness_buddy/actions/workflows/ci-cd.yml)
+[![Latest release](https://img.shields.io/github/v/release/vaibhavhariramani/fitness_buddy?label=release&color=2E7D32&labelColor=12351A)](https://github.com/vaibhavhariramani/fitness_buddy/releases)
+[![Downloads](https://img.shields.io/github/downloads/vaibhavhariramani/fitness_buddy/total?label=downloads&color=2E7D32&labelColor=12351A)](https://github.com/vaibhavhariramani/fitness_buddy/releases)
+[![MIT license](https://img.shields.io/badge/license-MIT-2E7D32?labelColor=12351A)](LICENSE)
+
+[![Flutter 3.29](https://img.shields.io/badge/Flutter-3.29-2E7D32?logo=flutter&logoColor=white&labelColor=12351A)](https://flutter.dev)
+[![Platforms: web, Android, iOS](https://img.shields.io/badge/platforms-web%20%7C%20Android%20%7C%20iOS-2E7D32?labelColor=12351A)](#-get-the-app)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2E7D32?labelColor=12351A)](CONTRIBUTING.md)
+[![Stars](https://img.shields.io/github/stars/vaibhavhariramani/fitness_buddy?label=stars&logo=github&logoColor=white&color=2E7D32&labelColor=12351A)](https://github.com/vaibhavhariramani/fitness_buddy/stargazers)
+
+[![Try the web demo](https://img.shields.io/badge/Try_the_web_demo-2E7D32?style=for-the-badge&logo=googlechrome&logoColor=white)](https://fitness-buddy.web.app)
+[![Download APK](https://img.shields.io/badge/Download_APK-1F5A27?style=for-the-badge&logo=android&logoColor=white)](https://github.com/vaibhavhariramani/fitness_buddy/releases/latest)
+[![Run with Docker](https://img.shields.io/badge/Run_with_Docker-12351A?style=for-the-badge&logo=docker&logoColor=white)](#-run-with-docker)
+
 </div>
 
-The app is also responsive down to phone width and up to tablet — see
-[docs/screenshots/](docs/screenshots/) for the tablet layout and more.
+## ✨ Features
 
-## Features
+| | Feature | What you get |
+|:---:|---|---|
+| 🏋️ | **Guided workouts** | A rest timer, last time's numbers and automatic personal-record detection while you train. |
+| 📚 | **Exercise library** | 70 exercises with photos, form tips, common mistakes and substitutes. |
+| 🗓️ | **Weekly plan** | Build routines, assign them to days and start today's session in one tap. |
+| 🍛 | **Nutrition tracking** | Search Open Food Facts, scan a barcode or pick from 100+ built-in foods against daily calorie and macro targets. |
+| 📉 | **Body progress** | A weight trend, goal progress and tape measurements show change the scale alone can miss. |
+| 📸 | **Progress feed** | Each day's workout, meal and weigh-in photos become one swipeable post. Private unless you share it. |
+| 👥 | **Friends** | Stories, direct and group chat, with a separate switch for everything friends can see. |
+| 💧 | **Water and reminders** | Log water in one tap and get nudges for medicine, yoga, meditation or anything else. |
+| 💸 | **Expenses and meal ideas** | See what you spend on fitness, and what you can cook from the ingredients you have. |
+| 🤖 | **AI assistant access** | Connect an assistant over MCP or REST and log meals by describing them. |
+| 📦 | **Your data, exportable** | Download everything as spreadsheets or JSON, or delete your account from Settings. |
 
-### Onboarding & Auth
-- Email/password and Google sign-in, forgot-password flow
-- Onboarding collects weight, height, target weight, age, gender, and activity level, then computes BMI, TDEE, and calorie/macro targets (Mifflin-St Jeor)
+## 📸 Screenshots
 
-### Dashboard
-- Day streak, current/target weight, and personal-record stat cards (responsive grid)
-- Weight trend chart and all-time muscle-group volume chart
-- Weekly summary (average weight, trend direction)
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/light/dashboard.jpg" alt="Dashboard with streak and weight trend"><br><sub><b>Dashboard</b></sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/light/nutrition.jpg" alt="Calorie ring, macro bars and meals for the day"><br><sub><b>Nutrition</b></sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/light/exercises.jpg" alt="Exercise library with photos and filters"><br><sub><b>Exercise library</b></sub></td>
+    <td align="center" width="25%"><img src="docs/screenshots/light/weekly-plan.jpg" alt="Weekly workout plan with a Start button for today"><br><sub><b>Weekly plan</b></sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/light/profile.jpg" alt="Profile page with a grid of daily progress posts"><br><sub><b>Profile</b></sub></td>
+    <td align="center"><img src="docs/screenshots/light/progress-post.jpg" alt="One day's progress post with a workout photo and summary"><br><sub><b>Progress post</b></sub></td>
+    <td align="center"><img src="docs/screenshots/light/measurements.jpg" alt="Body measurements with change since the first reading"><br><sub><b>Measurements</b></sub></td>
+    <td align="center"><img src="docs/screenshots/light/chat.jpg" alt="Group chat between friends"><br><sub><b>Group chat</b></sub></td>
+  </tr>
+</table>
 
-### Exercise Library & Workout Coach
-- 70-exercise offline catalog — category, primary/secondary muscles, equipment, difficulty, preparation/execution instructions, form tips, common mistakes, safety notes, and substitute suggestions
-- Real exercise photos (wger.de, CC BY-SA 4.0) for the most common exercises, with a hand-drawn pose illustration fallback for the rest — cached on-device for offline use
-- Muscle-group anatomy diagrams
-- Workout Plans — build, reorder, duplicate, and start guided sessions from a plan
-- Muscle Reports — weekly/monthly training volume per muscle group with recovery status
-- "Replace exercise" substitution sheet, "Add to workout" quick action
+<details>
+<summary><b>🌙 Dark mode</b></summary>
+<br>
+<table>
+  <tr>
+    <td width="25%"><img src="docs/screenshots/dark/dashboard.jpg" alt="Dashboard in dark mode"></td>
+    <td width="25%"><img src="docs/screenshots/dark/nutrition.jpg" alt="Nutrition in dark mode"></td>
+    <td width="25%"><img src="docs/screenshots/dark/exercises.jpg" alt="Exercise library in dark mode"></td>
+    <td width="25%"><img src="docs/screenshots/dark/profile.jpg" alt="Profile in dark mode"></td>
+  </tr>
+</table>
+</details>
 
-### Workout Logging
-- Ad-hoc logging with an exercise-name autocomplete backed by the catalog (auto-fills muscle group)
-- Guided "Start Workout" session: rest timer, previous-performance display, RIR tracking, warm-up/failure set flags, automatic PR detection (Epley estimated 1RM)
-- Date picker on every logging entry point (defaults to today, supports backdating)
+<details>
+<summary><b>🖥️ Desktop</b></summary>
+<br>
+<img src="docs/screenshots/desktop/dashboard.jpg" alt="Dashboard on a desktop browser">
+<br><br>
+<img src="docs/screenshots/desktop/exercises.jpg" alt="Exercise library on a desktop browser">
+</details>
 
-### Nutrition Tracker
-- Food search backed by Open Food Facts, plus barcode scanning
-- A small bundled "Common foods" list (plain oats, oats + whey protein, chicken curry, boiled rice) that's always available even when Open Food Facts has no generic match or is unreachable, with quick gram/serving-size presets
-- Quick Add (manual macros), Saved Meals (batch logging), user-created Recipes with live per-serving macro calculation, Custom Foods, Favorites, and a Recent-foods list derived from history
-- Editable macros on the logging screen — override calculated values with exact figures from a label
-- Daily targets ring + macro progress bars, 6 meal types, date picker for backdating
+<sub>Sample data, captured from the running app. [How to retake them](tools/screenshots/README.md).</sub>
 
-### Expenses, Diet Plan & Recipes
-- Expense tracker with category-wise totals, bar charts, and date picker
-- Rule-based diet suggestion (calorie/macro plan derived from TDEE)
-- "Cook This" — ingredient-overlap recipe matching against a seeded recipe set
+## 📲 Get the app
 
-### Water, measurements & your data
-- One-tap water logging on the dashboard, with a daily goal based on body weight
-- Body measurements (waist, chest, hips, arm, thigh, neck) with change since the first reading
-- Export your data from Settings as spreadsheets (CSV) or a full JSON backup
+| Platform | How to get it | Notes |
+|---|---|---|
+| 🌐 **Web** | [fitness-buddy.web.app](https://fitness-buddy.web.app) | Any modern browser. |
+| 🤖 **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.fitnessbuddy.fitness_buddy) | Android 8.0 or newer. Updates automatically. |
+| 📦 **Android APK** | [Releases](https://github.com/vaibhavhariramani/fitness_buddy/releases/latest) | For phones without Google Play. |
+| 🍎 **iPhone** | [Build from source](#-build-from-source) | App Store version coming soon. |
+| 🐳 **Docker** | [One command](#-run-with-docker) | The web app on your own machine. |
 
-### Admin page
-- `/admin` lists every account with sign-up date, last activity and friend connections, for accounts you mark as admin — see [setup](docs/FIREBASE_SETUP.md#admin-page)
+## 🐳 Run with Docker
 
-### Social
-- Friend requests, privacy-gated shared progress, 1:1 and group chat
-- Profile page with a progress feed: one swipeable post per day with that day's meal, workout and weigh-in photos (macros charted on meal photos, a drawn summary for workouts without a photo), captioned with what was trained and eaten. Private unless "Share my progress feed" is switched on
+```bash
+docker run --rm -p 8080:8080 ghcr.io/vaibhavhariramani/fitness_buddy
+```
 
-### Platform polish
-- Light/dark theme, mobile-first responsive layout (curated bottom nav + "More" sheet on phones), pill buttons, hairline-bordered cards, and the Inter typeface — see `lib/app/theme.dart`
+Open <http://localhost:8080>. The image contains the web app only and signs in to the same
+backend as the web demo. To keep the data on your own Firebase project, follow the
+[setup guide](docs/FIREBASE_SETUP.md), then run `docker build -t fitness-buddy .`
 
-## Tech stack
+## 🛠 Build from source
 
-- **Flutter** (Web, Android, iOS) with **Riverpod** (hand-written `StateNotifier`s) for state management
-- **go_router** for navigation
-- **Firebase**: Authentication, Firestore, Storage, Hosting, Cloud Functions (Node 22)
-- **fl_chart** for charts, **mobile_scanner** for barcode scanning, **cached_network_image** for offline-friendly image caching, **Hive** for local favorites/recents
+You need [Flutter 3.29](https://docs.flutter.dev/get-started/install), Node.js 22 and Java 21.
+This runs the whole app locally, with **no Firebase account**:
 
-## Architecture
+```bash
+git clone https://github.com/vaibhavhariramani/fitness_buddy
+cd fitness_buddy
+cp lib/firebase_options.dart.example lib/firebase_options.dart
+npm ci --prefix functions
+npx firebase-tools@15 emulators:start --project demo-fitness-buddy --only auth,functions,firestore,storage
+```
 
-Feature-first structure under `lib/features/<feature>/`. Two model/data conventions coexist by design:
-
-- **Flat**: `lib/models/` + `lib/services/repositories/` for cross-feature, persisted data (expenses, workouts, weight, meals, workout plans, custom foods, etc.)
-- **Nested**: `lib/features/<feature>/{models,repository,providers,pages,widgets}` for feature-internal types (the exercise catalog, food search models)
-
-Firestore is organized as per-user subcollections under `users/{uid}/...`, gated by security rules in `firestore.rules`.
-
-## Getting started (local development)
-
-`lib/firebase_options.dart` and `android/app/google-services.json` are gitignored and not
-included in this repo — generate your own against your own Firebase project:
+Then, in a second terminal:
 
 ```bash
 flutter pub get
-flutterfire configure   # generates lib/firebase_options.dart + android/app/google-services.json
-flutter run -d chrome
+flutter run -d chrome --dart-define=USE_FIREBASE_EMULATORS=true
 ```
 
-`lib/firebase_options.dart.example` shows the shape FlutterFire CLI produces, for reference.
+Sign up with any email address; your data stays on your machine. For your own
+hosted copy, [set up a Firebase project](docs/FIREBASE_SETUP.md) (about 15 minutes).
 
-**New to Firebase, or want the full walkthrough** (creating the project, enabling
-Auth/Firestore/Storage, deploying security rules, Android release signing)?
-See **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)** — step by step, ~15 minutes.
+| To | Run |
+|---|---|
+| Check the code | `flutter analyze && flutter test` |
+| Test the backend | `npm test --prefix functions` |
+| Build for the web | `flutter build web --release --no-web-resources-cdn` |
+| Build an APK | `flutter build apk --release` (needs [your Android config](docs/FIREBASE_SETUP.md)) |
 
-## Testing
+## 🧭 How it works
 
-```bash
-flutter analyze          # static analysis
-dart format --output=none --set-exit-if-changed .   # format check
-flutter test              # unit tests (calculations, streaks, PR detection)
+```mermaid
+flowchart LR
+    subgraph app["Flutter app: web, Android, iOS"]
+        ui["Screens<br/>lib/features"] --> state["Riverpod providers"]
+        state --> repos["Repositories<br/>lib/services"]
+    end
+    repos -->|"live updates"| rules{{"Security rules"}}
+    rules --> db[("Firestore")]
+    rules --> files[("Photo storage")]
+    ui --> food["Open Food Facts"]
+    ai["AI assistant"] -->|"MCP or REST"| fn["Cloud Functions"]
+    fn --> db
+    db -->|"new log"| fn
+    fn -->|"push"| friends["Friends' phones"]
+
+    classDef brand fill:#2E7D32,stroke:#12351A,color:#fff
+    classDef store fill:#D9F0D9,stroke:#2E7D32,color:#12351A
+    class ui,state,repos,fn brand
+    class db,files,rules store
 ```
 
-## Deployment
-
-**Web:** [fitness-buddy.web.app](https://fitness-buddy.web.app) — deploys to a dedicated
-Firebase Hosting site (target `fitness-buddy`) inside the `expense-tracker-71917` Firebase
-project:
-
-```bash
-flutter build web --no-web-resources-cdn
-firebase deploy --only hosting:fitness-buddy --project expense-tracker-71917
+```text
+lib/
+├── app/          theme and routes
+├── core/         shared providers, design system, calculations
+├── features/     one folder per feature: nutrition, exercises, social, profile…
+├── models/       data types shared between features
+└── services/     Firestore repositories, storage, notifications
+functions/        Cloud Functions: push notifications, admin page, AI assistant access
+firestore.rules   who can read and write what
+test/             unit and widget tests
+tools/            sample data and screenshot scripts
 ```
 
-**Android:** [Google Play](https://play.google.com/store/apps/details?id=com.fitnessbuddy.fitness_buddy) —
-published as a signed release build (`flutter build appbundle --release`); see
-[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md#android-release-builds-signing) for the signing
-setup.
+**The clever part** is that there is almost no server. The app talks straight to Firestore, so a
+set logged on your phone shows up in an open browser tab without a refresh. What a friend can see
+is decided by the [security rules](firestore.rules), not by the app: reading someone's meals needs
+an accepted friendship *and* their "share meals" switch, so even a modified app can't get around
+it. Cloud Functions only do what a client can't be trusted with, such as push notifications,
+API keys and deleting accounts.
 
-A fork deploys to *your own* Firebase project and (if you choose to publish one) your own Play
-Store listing — nothing here points at the original app's infrastructure. See
-[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
+## 🗺 Roadmap
 
-## CI/CD
+- [x] Guided workouts, plans and personal records
+- [x] Barcode scanning and food search
+- [x] Friends, stories and chat
+- [x] Progress feed, water and body measurements
+- [x] Data export and AI assistant access
+- [ ] iPhone app on the App Store
+- [ ] Video in the progress feed
+- [ ] More exercise photos and built-in foods
+- [ ] Accessibility review with screen readers
 
-`.github/workflows/ci-cd.yml` runs on every push/PR to `main` with five stages:
+Have an idea? [Open a feature request](https://github.com/vaibhavhariramani/fitness_buddy/issues/new/choose).
 
-1. **Scan code** — `flutter analyze`, `dart format --set-exit-if-changed`, and a secret scan ([gitleaks](https://github.com/gitleaks/gitleaks-action))
-2. **Build app** — `flutter build web --release`, uploaded as a build artifact
-3. **Smoke test** — `flutter test` (unit tests covering BMI/TDEE calculations, streak logic, and PR detection)
-4. **Backend checks** — Cloud Functions unit tests and security-rules tests against the Firestore emulator
-5. **Deploy** — deploys the built artifact to Firebase Hosting (`fitness-buddy` site), **only on pushes to `main`**, after every other stage passes. Rules and Cloud Functions are not deployed by CI; run `firebase deploy --only functions,firestore` yourself
+## 🤝 Contributing
 
-Since `lib/firebase_options.dart` isn't in the repo, each of the first three jobs reconstructs it
-from a repo secret before running any `flutter` command.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers the setup, project
+layout and checks, and everyone is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Adding foods, exercise photos or accessibility fixes is a good way to start. See
+[CHANGELOG.md](CHANGELOG.md) for what changed recently.
 
-### One-time setup: repo secrets
+## 🔐 Privacy & security
 
-| Secret | Used for | How to get it |
-|---|---|---|
-| `FIREBASE_OPTIONS_DART` | Reconstructing `lib/firebase_options.dart` in CI (scan/build/smoke-test) | Run `flutterfire configure` locally, then paste the full contents of the generated file |
-| `FIREBASE_SERVICE_ACCOUNT` | Deploying to Firebase Hosting | Firebase Console → Project Settings → Service Accounts → **Generate new private key** (for project `expense-tracker-71917`) |
+- No ads and no analytics.
+- Friends see only what you switch on, and you can export or delete all your data from Settings.
+- Data is stored in Firebase. It is not end-to-end encrypted, so whoever runs the Firebase project
+  can read it.
+- [SECURITY.md](SECURITY.md) explains the security model and its limits. Please
+  [report vulnerabilities privately](https://github.com/vaibhavhariramani/fitness_buddy/security/advisories/new).
+- [Privacy policy](https://fitness-buddy.web.app/privacy.html) ·
+  [Terms](https://fitness-buddy.web.app/terms.html)
 
-Add both under GitHub repo → Settings → Secrets and variables → Actions → **New repository secret**.
-Until `FIREBASE_SERVICE_ACCOUNT` is added, `scan`/`build`/`smoke-test` still pass — only `deploy` fails.
+Fitness Buddy is a tracking tool, not medical advice.
 
-**Forks and external PRs can't deploy to the live app.** The `deploy` job only runs on a direct
-push to `main` on this repository — never on a `pull_request` event — and needs a repo secret
-that doesn't exist anywhere else. See [CONTRIBUTING.md](CONTRIBUTING.md#cicd-and-your-fork) for
-the full explanation.
+## 📄 License
 
-## Security note
+[MIT](LICENSE) © [Vaibhav Hariramani](https://github.com/vaibhavhariramani). Thanks to
+[free-exercise-db](https://github.com/yuhonas/free-exercise-db) for exercise photos (public domain),
+[wger](https://wger.de) for exercise illustrations (CC BY-SA 4.0),
+[MuscleMap](https://github.com/melihcolpan/MuscleMap) for the muscle diagram (MIT),
+[Open Food Facts](https://world.openfoodfacts.org) for nutrition data, and
+[openGym](https://github.com/arvids-unavailable/openGym) for feature ideas.
 
-`lib/firebase_options.dart` and `android/app/google-services.json` are intentionally excluded
-from this repo and from git history — see `.gitignore`. Firebase's own docs note that these
-client-side identifiers aren't secret in the traditional sense (access is enforced by
-`firestore.rules`/`storage.rules`, not by hiding the API key), but they're kept out of version
-control here anyway. Generate your own via `flutterfire configure`.
+---
 
-See **[SECURITY.md](SECURITY.md)** for the full security model — what `firestore.rules` and
-`storage.rules` actually guarantee, what they don't, and how to report a vulnerability.
+<div align="center">
 
-## Contributing
+**If Fitness Buddy helps you keep a streak going, please ⭐ the repo. It helps other people find it.**
 
-Issues and PRs are welcome — see **[CONTRIBUTING.md](CONTRIBUTING.md)** for the project layout,
-dev setup, and guidelines. Good first issues: more entries in the food database, additional
-exercise photos/instructions, accessibility passes.
-
-## License
-
-[MIT](LICENSE) — free and open source. Use it, fork it, modify it, ship your own version — just
-keep the copyright notice and this license file, and credit the original project if you build
-on it. There's no requirement to share your changes back, unlike a copyleft license.
-
-## Acknowledgments
-
-- Built by [Vaibhav Hariramani](https://github.com/vaibhavhariramani).
-- Exercise photos from [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (public
-  domain) and muscle-diagram anatomy from [MuscleMap](https://github.com/melihcolpan/MuscleMap)
-  (MIT) — see the license headers in `lib/shared/widgets/body_diagram_paths.dart`.
-- Nutrition data from [Open Food Facts](https://world.openfoodfacts.org/).
-- Some of this app's product direction was inspired by
-  [openGym](https://github.com/arvids-unavailable/openGym), a self-hosted workout tracker —
-  no code or UI was copied, only feature ideas adapted to this app's own Flutter/Firebase stack.
+</div>

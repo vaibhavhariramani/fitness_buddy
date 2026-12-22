@@ -66,7 +66,7 @@ Read this before self-hosting a fork for anyone other than yourself.
   plans, wellness reminders, custom foods) is owner-only, full stop. Shareable data (weight,
   meals, workouts, personal records, stories) additionally requires an *accepted* friendship
   **and** the owner's own per-type privacy toggle (`PrivacySettings` in
-  `lib/models/user_profile.dart`) to be on — friendship alone is not sufcient to read
+  `lib/models/user_profile.dart`) to be on — friendship alone is not sufficient to read
   someone's weight log or stories, matching the toggle they actually see in Settings.
 - **Friendships require mutual consent.** A `friendships/{id}` doc can only be created with
   `status: 'pending'` by the requester, and only the *other* party can move it to `'accepted'` —

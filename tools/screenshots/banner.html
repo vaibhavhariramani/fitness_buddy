@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; src: url(../../assets/fonts/Inter/Inter-Variable.ttf); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    width: 1280px; height: 640px; overflow: hidden; position: relative;
+    font-family: Inter, sans-serif; color: #fff;
+    background:
+      radial-gradient(620px 620px at 82% 46%, #4caf5066, transparent 70%),
+      linear-gradient(120deg, #12351a 0%, #1f5a27 48%, #2e7d32 100%);
+  }
+  .copy { position: absolute; left: 76px; top: 0; height: 100%; width: 520px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { width: 92px; height: 92px; border-radius: 21px; box-shadow: 0 0 0 2px #ffffff2e, 0 14px 34px #0005; }
+  h1 { font-size: 68px; font-weight: 750; letter-spacing: -2.6px; margin: 28px 0 14px; white-space: nowrap; }
+  p { font-size: 27px; line-height: 1.38; color: #d9f0d9; font-weight: 450; letter-spacing: -.3px; }
+  .phone { position: absolute; width: 246px; height: 514px; padding: 8px; border-radius: 40px; background: #0b120c; box-shadow: 0 30px 60px #0008, 0 0 0 1.5px #ffffff30; }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 32px; display: block; }
+  .left { left: 650px; top: 100px; transform: rotate(-9deg); }
+  .right { left: 988px; top: 100px; transform: rotate(9deg); }
+  .mid { left: 819px; top: 56px; }
+</style>
+<div class="copy">
+  <img class="logo" src="../../assets/branding/logo.svg" alt="">
+  <h1>Fitness Buddy</h1>
+  <p>Workouts, meals, weight and habits in one free, open-source app.</p>
+</div>
+<div class="phone left"><img src="../../docs/screenshots/light/nutrition.jpg" alt=""></div>
+<div class="phone right"><img src="../../docs/screenshots/light/profile.jpg" alt=""></div>
+<div class="phone mid"><img src="../../docs/screenshots/light/dashboard.jpg" alt=""></div>

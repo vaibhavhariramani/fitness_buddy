@@ -10,9 +10,11 @@ import '../../../core/utils/date_utils.dart';
 import '../../../models/meal_entry.dart';
 import '../models/progress_day.dart';
 import '../providers/progress_feed_providers.dart';
+import 'photo_stats.dart';
 import 'progress_grid.dart';
+import 'workout_infographic.dart';
 
-/// One day of the feed: a swipeable photo carousel, then what was trained,
+/// One day of the feed: a swipeable carousel, then what was trained,
 /// eaten and weighed that day.
 class ProgressPost extends StatelessWidget {
   final ProgressDay day;
@@ -79,7 +81,7 @@ class ProgressPost extends StatelessWidget {
               ],
             ),
           ),
-          _PhotoCarousel(photos: day.photos),
+          _Carousel(slides: day.slides),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -95,24 +97,24 @@ class ProgressPost extends StatelessWidget {
   }
 }
 
-class _PhotoCarousel extends StatefulWidget {
-  final List<ProgressPhoto> photos;
+class _Carousel extends StatefulWidget {
+  final List<ProgressSlide> slides;
 
-  const _PhotoCarousel({required this.photos});
+  const _Carousel({required this.slides});
 
   @override
-  State<_PhotoCarousel> createState() => _PhotoCarouselState();
+  State<_Carousel> createState() => _CarouselState();
 }
 
-class _PhotoCarouselState extends State<_PhotoCarousel> {
+class _CarouselState extends State<_Carousel> {
   final _controller = PageController();
   int _index = 0;
 
   @override
-  void didUpdateWidget(_PhotoCarousel oldWidget) {
+  void didUpdateWidget(_Carousel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // A photo can be deleted from its log while this post is on screen.
-    if (_index >= widget.photos.length) _index = widget.photos.length - 1;
+    // A log can be deleted while this post is on screen.
+    if (_index >= widget.slides.length) _index = widget.slides.length - 1;
   }
 
   @override
@@ -130,7 +132,7 @@ class _PhotoCarouselState extends State<_PhotoCarousel> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final photos = widget.photos;
+    final slides = widget.slides;
     final isWide = MediaQuery.sizeOf(context).width >= 900;
 
     return Column(
@@ -149,46 +151,46 @@ class _PhotoCarouselState extends State<_PhotoCarousel> {
                 ),
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: photos.length,
+                  itemCount: slides.length,
                   onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) => _Slide(photo: photos[i]),
+                  itemBuilder: (context, i) => _Slide(slide: slides[i]),
                 ),
               ),
-              if (photos.length > 1)
+              if (slides.length > 1)
                 Positioned(
                   top: AppSpacing.sm,
                   right: AppSpacing.sm,
-                  child: _Pill(child: Text('${_index + 1}/${photos.length}')),
+                  child: _Pill(child: Text('${_index + 1}/${slides.length}')),
                 ),
               if (isWide && _index > 0)
                 Align(
                   alignment: Alignment.centerLeft,
                   child: _ArrowButton(
                     icon: Icons.chevron_left,
-                    tooltip: 'Previous photo',
+                    tooltip: 'Previous',
                     onPressed: () => _step(-1),
                   ),
                 ),
-              if (isWide && _index < photos.length - 1)
+              if (isWide && _index < slides.length - 1)
                 Align(
                   alignment: Alignment.centerRight,
                   child: _ArrowButton(
                     icon: Icons.chevron_right,
-                    tooltip: 'Next photo',
+                    tooltip: 'Next',
                     onPressed: () => _step(1),
                   ),
                 ),
             ],
           ),
         ),
-        if (photos.length > 1)
+        if (slides.length > 1)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.sm),
             child: Wrap(
               spacing: 5,
               runSpacing: 5,
               children: [
-                for (var i = 0; i < photos.length; i++)
+                for (var i = 0; i < slides.length; i++)
                   Container(
                     width: 6,
                     height: 6,
@@ -207,20 +209,33 @@ class _PhotoCarouselState extends State<_PhotoCarousel> {
 }
 
 class _Slide extends StatelessWidget {
-  final ProgressPhoto photo;
+  final ProgressSlide slide;
 
-  const _Slide({required this.photo});
+  const _Slide({required this.slide});
 
   @override
   Widget build(BuildContext context) {
+    final photoUrl = slide.photoUrl;
+    if (photoUrl == null) return WorkoutInfographic(workout: slide.workout!);
     return Semantics(
       image: true,
-      label: photo.label,
+      label: slide.label,
       excludeSemantics: true,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ProgressPhotoImage(url: photo.url),
+          ProgressPhotoImage(url: photoUrl),
+          Positioned(
+            top: AppSpacing.sm,
+            left: AppSpacing.sm,
+            child: switch (slide) {
+              ProgressSlide(:final meal?) => MealPhotoStats(meal: meal),
+              ProgressSlide(:final workout?) => WorkoutPhotoStats(
+                workout: workout,
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          ),
           Positioned(
             left: AppSpacing.sm,
             right: AppSpacing.sm,
@@ -232,11 +247,11 @@ class _Slide extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      switch (photo.kind) {
-                        ProgressPhotoKind.weight =>
+                      switch (slide.kind) {
+                        ProgressSlideKind.weight =>
                           Icons.monitor_weight_outlined,
-                        ProgressPhotoKind.workout => Icons.fitness_center,
-                        ProgressPhotoKind.meal => Icons.restaurant,
+                        ProgressSlideKind.workout => Icons.fitness_center,
+                        ProgressSlideKind.meal => Icons.restaurant,
                       },
                       size: 14,
                       color: Colors.white,
@@ -244,7 +259,7 @@ class _Slide extends StatelessWidget {
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
-                        photo.label,
+                        slide.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

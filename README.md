@@ -81,7 +81,7 @@ The app is also responsive down to phone width and up to tablet — see
 
 ### Social
 - Friend requests, privacy-gated shared progress, 1:1 and group chat
-- Profile page with a progress feed: every photo logged with a meal, workout or weigh-in, one swipeable post per day captioned with what was trained and eaten. Private unless "Share my progress feed" is switched on
+- Profile page with a progress feed: one swipeable post per day with that day's meal, workout and weigh-in photos (macros charted on meal photos, a drawn summary for workouts without a photo), captioned with what was trained and eaten. Private unless "Share my progress feed" is switched on
 
 ### Platform polish
 - Light/dark theme, mobile-first responsive layout (curated bottom nav + "More" sheet on phones), pill buttons, hairline-bordered cards, and the Inter typeface — see `lib/app/theme.dart`

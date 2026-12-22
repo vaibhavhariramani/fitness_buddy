@@ -3,33 +3,42 @@ import '../../../models/meal_entry.dart';
 import '../../../models/weight_entry.dart';
 import '../../../models/workout_entry.dart';
 
-enum ProgressPhotoKind { weight, workout, meal }
+enum ProgressSlideKind { weight, workout, meal }
 
-/// One slide of a day's carousel.
-class ProgressPhoto {
-  final String url;
-  final ProgressPhotoKind kind;
+/// One slide of a day's carousel: a logged photo, or a drawn summary when a
+/// workout had none.
+class ProgressSlide {
+  final ProgressSlideKind kind;
   final DateTime date;
 
-  /// What the photo is of, e.g. "Lunch · Paneer bowl" or "71.2 kg".
+  /// Null only for a workout logged without a photo.
+  final String? photoUrl;
+
+  /// What the slide is of, e.g. "Lunch · Paneer bowl" or "71.2 kg".
   final String label;
 
-  const ProgressPhoto({
-    required this.url,
+  /// The log behind the slide, for the figures drawn over it.
+  final MealEntry? meal;
+  final WorkoutEntry? workout;
+
+  const ProgressSlide({
     required this.kind,
     required this.date,
+    this.photoUrl,
     required this.label,
+    this.meal,
+    this.workout,
   });
 }
 
-/// One post in the progress feed: every photo logged on one calendar day.
+/// One post in the progress feed: every slide from one calendar day.
 class ProgressDay {
   final DateTime date;
 
-  /// Oldest first, never empty.
-  final List<ProgressPhoto> photos;
+  /// Photos first, then workout summaries, each oldest first. Never empty.
+  final List<ProgressSlide> slides;
 
-  const ProgressDay({required this.date, required this.photos});
+  const ProgressDay({required this.date, required this.slides});
 }
 
 /// Everything logged on one day, with or without a photo — the caption.
@@ -45,7 +54,8 @@ class DayLog {
   });
 }
 
-/// Groups logged photos into one post per calendar day, newest day first.
+/// Groups photos and workouts into one post per calendar day, newest first.
+/// Meals and weigh-ins need a photo to appear; workouts always do.
 ///
 /// Works from the logs rather than the `stories` collection because story
 /// docs are physically deleted after 24h, while the same photo URL stays on
@@ -55,44 +65,52 @@ List<ProgressDay> buildProgressDays({
   List<WorkoutEntry> workouts = const [],
   List<WeightEntry> weights = const [],
 }) {
-  final photos = <ProgressPhoto>[
+  final slides = <ProgressSlide>[
     for (final m in meals)
       if (m.photoUrl != null)
-        ProgressPhoto(
-          url: m.photoUrl!,
-          kind: ProgressPhotoKind.meal,
+        ProgressSlide(
+          photoUrl: m.photoUrl,
+          kind: ProgressSlideKind.meal,
           date: m.date,
           label: [
             m.mealType.label,
             if (m.foodName != null) m.foodName!,
           ].join(' · '),
+          meal: m,
         ),
     for (final w in workouts)
-      if (w.photoUrl != null)
-        ProgressPhoto(
-          url: w.photoUrl!,
-          kind: ProgressPhotoKind.workout,
+      if (w.photoUrl != null || w.exercises.isNotEmpty)
+        ProgressSlide(
+          photoUrl: w.photoUrl,
+          kind: ProgressSlideKind.workout,
           date: w.date,
           label:
               'Workout · ${w.exercises.length} '
               'exercise${w.exercises.length == 1 ? '' : 's'}',
+          workout: w,
         ),
     for (final w in weights)
       if (w.photoUrl != null)
-        ProgressPhoto(
-          url: w.photoUrl!,
-          kind: ProgressPhotoKind.weight,
+        ProgressSlide(
+          photoUrl: w.photoUrl,
+          kind: ProgressSlideKind.weight,
           date: w.date,
           label: '${w.weightKg.toStringAsFixed(1)} kg',
         ),
   ]..sort((a, b) => a.date.compareTo(b.date));
 
-  final byDay = <DateTime, List<ProgressPhoto>>{};
-  for (final photo in photos) {
-    byDay.putIfAbsent(dateOnly(photo.date), () => []).add(photo);
+  final byDay = <DateTime, List<ProgressSlide>>{};
+  for (final slide in slides) {
+    byDay.putIfAbsent(dateOnly(slide.date), () => []).add(slide);
   }
   return [
-    for (final entry in byDay.entries)
-      ProgressDay(date: entry.key, photos: entry.value),
-  ].reversed.toList();
+    for (final MapEntry(key: date, value: slides) in byDay.entries)
+      ProgressDay(
+        date: date,
+        slides: [
+          ...slides.where((s) => s.photoUrl != null),
+          ...slides.where((s) => s.photoUrl == null),
+        ],
+      ),
+  ]..sort((a, b) => b.date.compareTo(a.date));
 }

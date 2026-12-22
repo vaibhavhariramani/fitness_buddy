@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../models/progress_day.dart';
+import 'workout_infographic.dart';
 
 /// Instagram-style square thumbnails, one per day. Returns a sliver.
 class ProgressGrid extends StatelessWidget {
@@ -34,18 +35,22 @@ class _DayTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = day.photos.length;
+    final count = day.slides.length;
+    final cover = day.slides.first;
     return Semantics(
       button: true,
       label:
           '${DateFormat.yMMMMd().format(day.date)}, '
-          '$count photo${count == 1 ? '' : 's'}',
+          '${cover.label}${count > 1 ? ' and ${count - 1} more' : ''}',
       excludeSemantics: true,
       onTap: onTap,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ProgressPhotoImage(url: day.photos.first.url, cacheWidth: 480),
+          if (cover.photoUrl != null)
+            ProgressPhotoImage(url: cover.photoUrl!, cacheWidth: 480)
+          else
+            WorkoutThumbnail(workout: cover.workout!),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(

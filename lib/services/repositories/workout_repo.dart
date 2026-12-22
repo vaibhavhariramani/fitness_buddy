@@ -140,20 +140,6 @@ class WorkoutRepo {
     return _workoutsCol(uid).doc(workoutId).update(patch);
   }
 
-  /// Only entries with a photo attached, in no particular order — Firestore
-  /// can't sort by date when the inequality is on another field.
-  Stream<List<WorkoutEntry>> watchWithPhotos(String uid) {
-    return _workoutsCol(uid)
-        .where('photoUrl', isNull: false)
-        .snapshots()
-        .map(
-          (snap) =>
-              snap.docs
-                  .map((d) => WorkoutEntry.fromJson(d.id, d.data()))
-                  .toList(),
-        );
-  }
-
   /// Entries dated from [start] up to but not including [end], oldest first.
   Future<List<WorkoutEntry>> getRange(
     String uid,
